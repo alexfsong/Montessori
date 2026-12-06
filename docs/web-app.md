@@ -169,7 +169,9 @@ Deterministic code. At the start of a session it builds an agenda:
    interleaved, confusable pairs side by side, asked at natural pauses.
 4. **Close:** one unprompted check on today's focus, then a line on what's next.
 
-It re-plans after every graded answer. Two misses on the same idea: "explain it, then
+It re-plans after every graded answer. A miss caused by a fact you were never given
+(the observer's `missing_fact`): "state the fact, then ask again" (D25). Two misses on
+the same reasoning: "explain it, then
 re-test from another angle". A level up: "consider moving on". Three misses on things
 you knew: "offer a break". Its decisions reach the guide as short directives. You can
 always override: "something else", "harder", "just tell me".
@@ -206,6 +208,7 @@ skill's can-do sentence and its misconceptions, and returns structured output:
   "confidence": "high",
   "misconceptions": ["m4"],
   "new_misconception": null,
+  "missing_fact": null,
   "note": "Knows traffic stops; thinks kube-proxy watches the probes."
 }
 ```
@@ -433,7 +436,11 @@ The chat skill keeps working throughout.
 
 1. **Invitees' keys.** Do they study on your key, or bring their own? The screens
    assume yours.
-2. **Hosting.** Vercel or Fly, Neon or Supabase.
+2. **Hosting.** Recommended: Vercel and Neon. Both start free; Neon scales to zero
+   between sessions instead of pausing a project after a week idle, as Supabase's free
+   plan does; a guide turn streams well inside Vercel's 300-second function limit, and
+   the architect lays out one unit per call to stay inside it. Fly is the fallback if
+   anything needs to run longer. Waiting for your OK.
 3. **Chat-graded checks.** With re-grading off, do they count fully, as in the skill
    today, or does a level of 4 need at least one check graded by the app?
 4. **The observer's model.** Haiku only if an eval shows it grades like Opus.

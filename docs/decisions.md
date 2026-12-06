@@ -200,3 +200,16 @@ walls, sage felt mats, birch shelves, golden beads for earned levels, and the
 progress page's type (Fraunces and Figtree). No streaks, badges, points, confetti or
 leaderboards; the only motion is a bead dropping into place. First screens:
 https://claude.ai/artifact/FTbEbnyYoCbDsb3oo3DMwq
+
+## D25. Missing facts are told, never hinted at
+*2026-12-06*
+
+Refines the upstream "don't give the answer" rule, which suits reasoning but not
+facts. In dogfooding (Model benchmarks), the tutor asked what setting could make large
+outputs fail, hinted at it, and called it "the part we just discussed", though the
+learner had never been told about the maximum-output-tokens setting. The hints
+produced a confident wrong guess (autocompaction). Now the tutor checks what a
+question depends on before asking: a fact the learner hasn't used correctly is stated
+first, and a wrong answer caused by a missing fact gets the fact at once. Having
+mentioned something doesn't count as the learner knowing it. In the web app the
+observer flags missing facts and the planner tells the guide to state them.
