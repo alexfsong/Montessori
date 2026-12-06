@@ -69,6 +69,19 @@ pedantic.
   reviews of advanced topics count as partial reviews of their prerequisites, and
   confusable topics are kept apart when new.
 
+## Transfer (for the bridges layer)
+
+- People given an analogous solution mostly fail to use it on a new problem until
+  told the two are related (Gick & Holyoak 1980, the radiation and fortress problems).
+- Comparing two cases side by side helps the shared principle stand out, more than
+  studying each on its own (Gentner, Loewenstein & Thompson 2003).
+- Teaching for transfer has two halves: "hugging", making practice look like where it
+  will be used, and "bridging", drawing the connection explicitly (Perkins & Salomon
+  1988).
+- How far knowledge travels depends on how far apart the two contexts are, in subject,
+  setting, time and form, so transfer should be measured, not assumed (Barnett & Ceci
+  2002).
+
 ## Pilot data (Kubernetes, 2026-12-05)
 
 - 8 subskills. 11/40 after the diagnostic, 20/40 after about 5–6 active hours.

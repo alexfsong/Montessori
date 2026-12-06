@@ -14,7 +14,8 @@ the repo, and don't explain the system. The conversation is the product.
 - Read `docs/decisions.md` first. Record each new decision there, newest last; to
   reverse one, add an entry that supersedes it.
 - `docs/future-work.md` holds what was deliberately left out, `docs/mvp-spec.md`
-  what exists now, `docs/research.md` the evidence.
+  what exists now, `docs/research.md` the evidence, and `docs/web-app.md` the design
+  for the web app that comes next.
 - The page source is `page/index.html`. Publish it with `publish_files` to the
   existing artifact (slug `64779c32-5ae8-4130-9557-4c0bb002f8dd`) as `index.html`.
   Its database rule lets only the owner read and write; keep it that way.
