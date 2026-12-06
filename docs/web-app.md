@@ -36,7 +36,7 @@ stops:
 |---|---|---|
 | Who uses it | You alone for about a week, then others by invitation. Built for several people from the start | D20 |
 | Who pays | Your own API key. The app tells you when an hour costs more than $10 | D21 |
-| Stack | TypeScript, Next.js, Postgres | D22 |
+| Stack | TypeScript, Next.js, Postgres, on Vercel and Neon | D22, D26 |
 | Subjects | Each subject owns its skills. Connections across subjects are a separate layer | D23 |
 | Look | A calm, inviting classroom | D24 |
 | The chat skill | Stays, as a second way in through an MCP server on the app | D19 |
@@ -401,8 +401,8 @@ Postgres. Every row carries `user_id`, even while there is one user.
 
 ## Stack
 
-- TypeScript throughout: Next.js, Postgres with Drizzle for the schema. Hosting is
-  open: Vercel or Fly, Neon or Supabase.
+- TypeScript throughout: Next.js on Vercel, Postgres on Neon, with Drizzle for the
+  schema (D26).
 - `@anthropic-ai/sdk`: streaming for the guide, structured outputs for the observer,
   architect and summariser, prompt caching on the stable prefix. The usage figures
   on every response go to `model_calls`.
@@ -436,13 +436,8 @@ The chat skill keeps working throughout.
 
 1. **Invitees' keys.** Do they study on your key, or bring their own? The screens
    assume yours.
-2. **Hosting.** Recommended: Vercel and Neon. Both start free; Neon scales to zero
-   between sessions instead of pausing a project after a week idle, as Supabase's free
-   plan does; a guide turn streams well inside Vercel's 300-second function limit, and
-   the architect lays out one unit per call to stay inside it. Fly is the fallback if
-   anything needs to run longer. Waiting for your OK.
-3. **Chat-graded checks.** With re-grading off, do they count fully, as in the skill
+2. **Chat-graded checks.** With re-grading off, do they count fully, as in the skill
    today, or does a level of 4 need at least one check graded by the app?
-4. **The observer's model.** Haiku only if an eval shows it grades like Opus.
-5. **Does transfer happen for you?** The bridge outcomes will say after a few
+3. **The observer's model.** Haiku only if an eval shows it grades like Opus.
+4. **Does transfer happen for you?** The bridge outcomes will say after a few
    subjects. If it doesn't, the layer stays off.

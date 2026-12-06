@@ -213,3 +213,13 @@ question depends on before asking: a fact the learner hasn't used correctly is s
 first, and a wrong answer caused by a missing fact gets the fact at once. Having
 mentioned something doesn't count as the learner knowing it. In the web app the
 observer flags missing facts and the planner tells the guide to state them.
+
+## D26. Host on Vercel with Neon
+*2026-12-06*
+
+Settles hosting, left open in D22. Vercel runs Next.js with no setup, and a guide turn
+streams well inside its 300-second function limit; the architect lays out one unit
+per call to stay inside it. Neon's free Postgres scales to zero between sessions
+rather than pausing a project after a week idle. Fly stays the fallback if anything
+needs to run longer. Vercel's free plan is for non-commercial use; move to Pro if that
+changes.
