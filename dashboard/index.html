@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montessori</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a calm study companion, quiet until something needs you
+   IDEA Montessori bead material laid out on a felt work mat; each subskill is a bead bar on a wire
+   PICTURE the topic's bead bars, large: gold beads earned, hollow beads still to earn, faded beads when a review is overdue
+   COLOUR white ground, near-black ink, sage felt mat, gold beads, one red for what needs you today
+   TYPE Fraunces 600 for the topic and the bead count, Figtree for everything else
+   LAYOUT laptop: mat on the left (about 60%), Today / Watch for / Explain it beside it; phone: title, mat, then the cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121410);--ink:light-dark(#17160f,#ecebe4);--mute:light-dark(#5c5a52,#a4a39a);--mat:light-dark(#e7ece2,#1c211b);--line:light-dark(#cfd5c8,#343b32);--card:light-dark(#ffffff,#161914);--gold:#d99a12;--gl:#f7d572;--gd:#94640a;--red:light-dark(#c4361d,#f0705a);--soft:light-dark(#f4f6f1,#1a1e18)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{padding-top:18px;padding-bottom:6px}
+header .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font:600 18px/1 Fraunces,Georgia,serif;letter-spacing:-.01em}
+.brand i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--gold);margin-right:8px;vertical-align:1px;font-style:normal}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav button{font:500 14px Figtree,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:36px;cursor:pointer}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav button:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+main{padding-top:10px;padding-bottom:40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.matbox{background:var(--mat);border-radius:18px;padding:clamp(18px,3vw,32px)}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:6px}
+h1{font:600 clamp(32px,4.4vw,48px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.count{margin:0;color:var(--mute);font-size:15px;white-space:nowrap}
+.count b{font:600 clamp(40px,5vw,56px)/1 Fraunces,Georgia,serif;color:var(--ink);letter-spacing:-.02em;margin-right:6px;font-variant-numeric:tabular-nums}
+.goal{margin:4px 0 18px;color:var(--mute);max-width:60ch}
+.mat{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.row{border-radius:12px}
+.row.focus{background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.rb{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 3.2em 7.2em;align-items:center;gap:6px 16px;padding:11px 12px;border-radius:12px;cursor:pointer}
+.rb:hover{background:color-mix(in srgb,var(--bg) 40%,transparent)}
+.rb:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.nm{font-weight:500;line-height:1.3}
+.nm small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.bar{position:relative;justify-self:start;display:flex;gap:5px;align-items:center;padding:0 4px}
+.bar::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--gd);opacity:.45;border-radius:2px}
+.b{position:relative;width:clamp(20px,2.3vw,26px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 30%,var(--gl) 0 16%,var(--gold) 48%,var(--gd) 100%);box-shadow:0 2px 0 rgba(0,0,0,.16)}
+.b.e{background:var(--mat);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--gd) 55%,var(--line))}
+.b.x{background:var(--mat);box-shadow:inset 0 0 0 2px var(--line)}
+.over .b:not(.e):not(.x){filter:saturate(.3);opacity:.6}
+.b.new{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.b.new{animation:none}}
+.lv{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;color:var(--mute);font-size:15px}
+.lv b{color:var(--ink);font-weight:600}
+.tag{font-size:13px;white-space:nowrap;justify-self:start}
+.tag.due{color:var(--red);font-weight:600}
+.tag.now{color:var(--gd);font-weight:600}
+:root[data-theme=dark] .tag.now{color:var(--gl)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag.now{color:var(--gl)}}
+.dr{padding:4px 12px 16px}
+.dr p{margin:0 0 10px;max-width:62ch}
+.ck{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.ck li{display:grid;grid-template-columns:1.2em minmax(0,1fr);gap:8px;font-size:15px}
+.ck .v{font-weight:700}
+.ck .v.correct{color:var(--gd)}
+.ck .v.wrong{color:var(--red)}
+.ck span.m{display:block;color:var(--mute);font-size:13px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:18px 12px 0;color:var(--mute);font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend .b{width:14px}
+.side{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h2{font:600 20px/1.2 Fraunces,Georgia,serif;margin:0 0 10px;letter-spacing:-.01em}
+.card p{margin:0 0 10px}
+.big{font-size:17px}
+.big b{font:600 40px/1 Fraunces,Georgia,serif;margin-right:8px;font-variant-numeric:tabular-nums}
+.big.hot b{color:var(--red)}
+.mute{color:var(--mute);font-size:15px}
+.btn{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{display:block;margin-top:8px;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.ok{color:var(--gd);font-size:14px;margin-left:10px}
+.ml{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ml li{padding-left:16px;position:relative}
+.ml li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--red)}
+.ml small{display:block;color:var(--mute);font-size:13px}
+.more{margin-top:12px}.more summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:flex;align-items:center}.more ul{margin-top:10px}
+.brief{background:var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px}
+.brief b{display:block;margin-bottom:4px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+textarea{width:100%;min-height:76px;font:16px/1.4 Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;margin-bottom:10px}
+.notes{margin-top:24px;padding:0 4px;display:grid;gap:20px}
+.notes h2{font:600 20px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}
+.notes p{white-space:pre-line;margin:0;max-width:70ch;color:var(--mute)}
+.notes ol{margin:0;padding-left:1.2em;color:var(--mute)}
+.state{padding:28px 12px;color:var(--mute)}
+.skel{height:48px;border-radius:12px;background:color-mix(in srgb,var(--bg) 45%,transparent);margin-bottom:6px}
+footer{padding-bottom:28px;color:var(--mute);font-size:13px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.notes{order:2}}
+@media(max-width:600px){.rb{grid-template-columns:minmax(0,1fr) auto;padding:10px 6px}.rb .nm{grid-column:1/-1}.rb .tag{grid-column:1/-1;margin-top:-2px}.lv{text-align:left}nav{margin-left:0;width:100%}.matbox{padding:14px 10px;border-radius:14px}.head{padding:0 6px}.goal{padding:0 6px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><div class="brand"><i></i>Montessori</div><nav id="topics" aria-label="Topics"></nav></div></header>
+<main class="band"><div class="wrap">
+  <div class="grid">
+    <div class="left">
+    <section class="matbox" aria-labelledby="title">
+      <div class="head"><h1 id="title">Your learning</h1><p class="count" id="count"></p></div>
+      <p class="goal" id="goal"></p>
+      <ol class="mat" id="mat"><li class="skel"></li><li class="skel"></li><li class="skel"></li><li class="skel"></li><li class="skel"></li></ol>
+      <div class="legend" id="legend" hidden><span><i class="b"></i>Earned</span><span><i class="b e"></i>Still to earn</span><span><i class="b x"></i>Past your target</span><span class="over"><i class="b"></i>Review overdue</span></div>
+    </section>
+    <section class="notes" id="notes" hidden></section>
+    </div>
+    <aside class="side">
+      <section class="card" id="today"><h2>Today</h2><p class="mute">Loading your progress…</p></section>
+      <section class="card" id="watch" hidden></section>
+      <section class="card" id="people" hidden></section>
+    </aside>
+  </div>
+</div></main>
+<footer class="band"><div class="wrap">Your progress is private to you. Your tutor in Claude reads and updates it; this page only sends it notes.</div></footer>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = ymd(new Date());
+const pretty = s => { const [y, m, d] = String(s).split('-').map(Number); if (!y) return ''; return new Date(y, m - 1, d).toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'}); };
+const S = {db: null, base: '', profile: null, inbox: null, topics: {}, logs: [], loaded: false, open: null, prev: {}, sent: {}};
+let writing = Promise.resolve();
+
+function active() {
+  const keys = Object.keys(S.topics);
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h && S.topics[h]) return h;
+  const a = S.profile && S.profile.activeTopic;
+  if (a && S.topics[a]) return a;
+  return keys.sort((x, y) => String(S.topics[y].updated || '').localeCompare(String(S.topics[x].updated || '')))[0];
+}
+const subs = t => Object.entries(t.subskills || {}).map(([id, s]) => ({id, ...s})).sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+const pending = (kind, topic, key) => Object.values((S.inbox && S.inbox.items) || {}).some(i => i && i.kind === kind && i.topic === topic && (i.sub === key || i.person === key)) || S.sent[kind + topic + key];
+
+function render() {
+  const slug = active();
+  renderNav(slug);
+  if (!slug) return renderEmpty();
+  const t = S.topics[slug];
+  const list = subs(t);
+  const total = list.length * 5, sum = list.reduce((n, s) => n + (Number(s.level) || 0), 0);
+  $('title').textContent = t.title || slug;
+  $('count').innerHTML = '<b>' + sum + '</b>of ' + total + ' beads · ' + (total ? Math.floor(sum / total * 100) : 0) + '%';
+  $('goal').textContent = t.goal ? 'Goal: ' + t.goal : '';
+  const reviews = Object.values(t.reviews || {});
+  const dueOf = id => reviews.filter(r => r && r.ref === id).map(r => String(r.due || '')).sort()[0] || '';
+  $('mat').innerHTML = list.map(s => {
+    const lv = Math.max(0, Math.min(5, Number(s.level) || 0)), tg = Math.max(1, Math.min(5, Number(s.target ?? t.target ?? 4)));
+    const due = dueOf(s.id), isDue = due && due <= today, over = due && due < today;
+    const was = S.prev[slug + s.id];
+    let beads = '';
+    for (let i = 1; i <= 5; i++) beads += '<i class="b' + (i <= lv ? (was !== undefined && i > was ? ' new' : '') : (i <= tg ? ' e' : ' x')) + '"></i>';
+    const focus = t.focus === s.id;
+    const tag = isDue ? '<span class="tag due">Review due</span>' : focus ? '<span class="tag now">Up next</span>' : lv >= tg ? '<span class="tag mute">At target</span>' : '<span class="tag"></span>';
+    const open = S.open === s.id;
+    return '<li class="row' + (focus ? ' focus' : '') + (over ? ' over' : '') + '"><button class="rb" data-sub="' + esc(s.id) + '" aria-expanded="' + open + '" aria-controls="d-' + esc(s.id) + '">' +
+      '<span class="nm">' + esc(s.name) + (s.kind ? '<small>' + esc(kindLabel(s.kind)) + '</small>' : '') + '</span>' +
+      '<span class="bar" role="img" aria-label="' + lv + ' of 5, target ' + tg + '">' + beads + '</span>' +
+      '<span class="lv"><b>' + lv + '</b>/5</span>' + tag + '</button>' +
+      (open ? drawer(slug, t, s) : '') + '</li>';
+  }).join('') || '<li class="state">No subskills yet. Your tutor adds them after the first diagnostic.</li>';
+  list.forEach(s => { S.prev[slug + s.id] = Number(s.level) || 0; });
+  $('legend').hidden = !list.length;
+  renderToday(slug, t, list, reviews);
+  renderWatch(t, list);
+  renderPeople(slug, t, list);
+  renderNotes(t);
+}
+const kindLabel = k => ({fact: 'Facts to remember', pattern: 'Patterns to recognise', principle: 'Principles to reason with', mixed: 'Facts and principles'})[k] || '';
+
+function drawer(slug, t, s) {
+  const checks = S.logs.filter(l => l.topic === slug).flatMap(l => Object.values(l.checks || {}).map(c => ({...c, date: l.date}))).filter(c => c && c.sub === s.id)
+    .sort((a, b) => String(b.at || b.date || '').localeCompare(String(a.at || a.date || ''))).slice(0, 6);
+  const sym = {correct: '●', partial: '◐', wrong: '○'};
+  const sent = pending('dispute', slug, s.id);
+  return '<div class="dr" id="d-' + esc(s.id) + '">' + (s.note ? '<p>' + esc(s.note) + '</p>' : '') +
+    (checks.length ? '<ul class="ck">' + checks.map(c => '<li><span class="v ' + esc(c.v) + '" aria-label="' + esc(c.v) + '">' + (sym[c.v] || '·') + '</span><span>' + esc(c.q) +
+      '<span class="m">' + esc(c.a) + ' · ' + (c.prompted ? 'right after being told' : 'unprompted') + (c.date ? ' · ' + esc(pretty(c.date)) : '') + '</span></span></li>').join('') + '</ul>'
+      : '<p class="mute">No individual checks recorded for this level yet.</p>') +
+    (sent ? '<p class="mute">Sent. Your tutor will re-test this at the start of your next session.</p>'
+      : '<form data-dispute="' + esc(s.id) + '"><label for="n-' + esc(s.id) + '">Think this level is wrong? Say why, and your tutor will re-test it.</label><textarea id="n-' + esc(s.id) + '" placeholder="I can explain this better than 2/5 now"></textarea><button class="btn ghost" type="submit">Ask for a re-test</button></form>') + '</div>';
+}
+
+function renderToday(slug, t, list, reviews) {
+  const due = reviews.filter(r => r && r.due && String(r.due) <= today);
+  const next = reviews.map(r => String(r && r.due || '')).filter(d => d > today).sort()[0];
+  const focus = list.find(s => s.id === t.focus);
+  const msg = 'Montessori: today’s session for ' + (t.title || slug);
+  $('today').innerHTML = '<h2>Today</h2>' +
+    (due.length ? '<p class="big hot"><b>' + due.length + '</b>' + (due.length === 1 ? 'review' : 'reviews') + ' due</p><p class="mute">About ' + Math.max(2, due.length) + ' minutes. Your tutor mixes them into your next session.</p>'
+      : '<p class="big"><b>0</b>reviews due</p><p class="mute">' + (next ? 'Next one ' + esc(pretty(next)) + '.' : 'Reviews start once a subskill reaches 2/5.') + '</p>') +
+    (focus ? '<p>Next new material: <b>' + esc(focus.name) + '</b></p>' : '') +
+    '<button class="btn" id="copy" type="button">Copy start message</button><span class="ok" id="copied" role="status"></span><span class="msg" id="msgtext">' + esc(msg) + '</span>';
+  $('copy').onclick = () => copy(msg);
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Copied. Paste it into Claude.'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($('msgtext')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $('copied').textContent = 'Selected. Copy it, then paste into Claude.'; }
+}
+
+function renderWatch(t, list) {
+  const names = Object.fromEntries(list.map(s => [s.id, s.name]));
+  const open = Object.values(t.misconceptions || {}).filter(m => m && m.status !== 'resolved').sort((a, b) => (b.seen || 0) - (a.seen || 0));
+  const done = Object.values(t.misconceptions || {}).filter(m => m && m.status === 'resolved').length;
+  $('watch').hidden = !open.length && !done;
+  const li = m => '<li>' + esc(m.text) + '<small>' + (m.seen ? 'Seen ' + esc(m.seen) + (m.seen == 1 ? ' time' : ' times') : '') +
+    ((m.subs || []).length ? ' · ' + (m.subs || []).map(id => esc(names[id] || id)).join(', ') : '') + '</small></li>';
+  const top = open.slice(0, 4), rest = open.slice(4);
+  $('watch').innerHTML = '<h2>Watch for</h2>' + (open.length ? '<ul class="ml">' + top.map(li).join('') + '</ul>' +
+    (rest.length ? '<details class="more"><summary>' + rest.length + ' more</summary><ul class="ml">' + rest.map(li).join('') + '</ul></details>' : '') : '<p class="mute">Nothing open.</p>') +
+    (done ? '<p class="mute" style="margin:12px 0 0">' + done + ' fixed and kept in review.</p>' : '');
+}
+
+function renderPeople(slug, t, list) {
+  const names = Object.fromEntries(list.map(s => [s.id, s.name]));
+  const items = Object.entries(t.people || {}).map(([id, p]) => ({id, ...p})).filter(p => p.status !== 'done');
+  $('people').hidden = false;
+  $('people').innerHTML = '<h2>Explain it to someone</h2>' + (items.length ? items.map(p => {
+    const sent = pending('explained', slug, p.id);
+    return '<div class="brief"><b>' + esc(names[p.sub] || p.sub) + '</b>' + esc(p.brief) + '</div>' + (sent ? '<p class="mute">Sent. Your tutor picks it up next session and asks you one last question.</p>'
+      : '<form data-person="' + esc(p.id) + '" data-sub="' + esc(p.sub) + '"><label for="p-' + esc(p.id) + '">Afterwards: what did they ask that you couldn’t answer?</label><textarea id="p-' + esc(p.id) + '" placeholder="They asked what happens if…"></textarea><button class="btn" type="submit">I explained it</button></form>');
+  }).join('') : '<p class="mute">When a subskill reaches 4/5, you’ll get a short brief here. Explaining it to a real person is the test for 5/5.</p>');
+}
+
+function renderNotes(t) {
+  const later = t.later || [];
+  $('notes').hidden = !t.notes && !later.length;
+  $('notes').innerHTML = '<div><h2>Where you are</h2><p>' + esc(t.notes || '') + '</p></div>' + (later.length ? '<div><h2>After this topic</h2><ol>' + later.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></div>' : '');
+}
+
+function renderNav(slug) {
+  const keys = Object.keys(S.topics).sort((a, b) => String(S.topics[a].title || a).localeCompare(String(S.topics[b].title || b)));
+  $('topics').innerHTML = keys.length > 1 ? keys.map(k => '<button type="button" data-topic="' + esc(k) + '" aria-current="' + (k === slug) + '">' + esc(S.topics[k].title || k) + '</button>').join('') : '';
+}
+
+function renderEmpty() {
+  $('title').textContent = 'Start learning';
+  $('count').textContent = '';
+  $('goal').textContent = '';
+  $('legend').hidden = true;
+  $('mat').innerHTML = '<li class="state">Nothing here yet. In Claude, say <b>“Montessori: teach me</b> <i>a topic</i><b>”</b>. After a few placement questions, your skill map appears here.</li>';
+  const msg = 'Montessori: teach me ';
+  $('today').innerHTML = '<h2>Today</h2><p class="mute">No topics yet.</p><button class="btn" id="copy" type="button">Copy start message</button><span class="ok" id="copied" role="status"></span><span class="msg" id="msgtext">' + esc(msg) + '…</span>';
+  $('copy').onclick = () => copy(msg);
+  $('watch').hidden = true; $('people').hidden = true; $('notes').hidden = true;
+}
+
+function fail(text) {
+  $('legend').hidden = true;
+  $('mat').innerHTML = '<li class="state">' + esc(text) + '</li>';
+  $('today').innerHTML = '<h2>Today</h2><p class="mute">' + esc(text) + '</p>';
+}
+
+function sendInbox(item, key) {
+  const ref = S.db.doc(S.base + '/inbox');
+  const id = 'i' + Date.now().toString(36);
+  writing = writing.then(async () => {
+    const snap = await ref.get();
+    if (snap.exists) await ref.update({items: {[id]: item}});
+    else await ref.set({type: 'inbox', items: {[id]: item}});
+    S.sent[key] = true;
+    render();
+  }).catch(() => { alertInline('Could not send that. Check your connection and try again.'); });
+  return writing;
+}
+function alertInline(t) { const el = $('copied') || $('today'); el.textContent = t; }
+
+document.addEventListener('click', e => {
+  const tb = e.target.closest('[data-topic]');
+  if (tb) { location.hash = tb.dataset.topic; return; }
+  const rb = e.target.closest('.rb');
+  if (rb) { S.open = S.open === rb.dataset.sub ? null : rb.dataset.sub; render(); }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, slug = active(), note = (f.querySelector('textarea') || {}).value || '';
+  const btn = f.querySelector('button'); if (btn) btn.disabled = true;
+  const at = new Date().toISOString();
+  if (f.dataset.dispute) sendInbox({kind: 'dispute', topic: slug, sub: f.dataset.dispute, note: note.trim(), at}, 'dispute' + slug + f.dataset.dispute);
+  if (f.dataset.person) sendInbox({kind: 'explained', topic: slug, sub: f.dataset.sub, person: f.dataset.person, note: note.trim(), at}, 'explained' + slug + f.dataset.person);
+});
+addEventListener('hashchange', () => { S.open = null; render(); });
+
+async function start() {
+  const db = await claude.use('db');
+  const user = await claude.use('user');
+  const uid = user ? await user.id() : null;
+  if (!db || !uid) return fail('Open this page while signed in to Claude to see your progress.');
+  S.db = db; S.base = 'data/users/' + uid;
+  const timer = setTimeout(() => { if (!S.loaded) fail('Your progress can’t be reached yet. It will appear here when the connection returns.'); }, 10000);
+  db.collection(S.base).onSnapshot(snap => {
+    S.topics = {}; S.logs = []; S.profile = null; S.inbox = null;
+    snap.docs.forEach(d => {
+      const v = d.data(); if (!v) return;
+      if (v.type === 'topic') S.topics[v.slug || d.id.replace(/^t-/, '')] = v;
+      else if (v.type === 'log') S.logs.push(v);
+      else if (v.type === 'profile') S.profile = v;
+      else if (v.type === 'inbox') S.inbox = v;
+    });
+    if (!snap.metadata.fromCache) { S.loaded = true; clearTimeout(timer); }
+    render();
+  }, () => { clearTimeout(timer); fail('Your progress couldn’t be loaded on this visit.'); });
+}
+if (window.claude && claude.use) start(); else fail('Open this page in Claude to see your progress.');
+}
+</script>
+</body>
+</html>

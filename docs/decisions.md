@@ -1,0 +1,106 @@
+# Decisions
+
+Newest last. Each entry says what was decided and why. To reverse one, add a new
+entry that supersedes it rather than editing the old one.
+
+## D1. Build on Jane Street's `socratic-tutor`, not from scratch
+*2026-12-06*
+
+In a pilot, the upstream skill kept a learner focused for a full day on Kubernetes
+(about 5–6 active hours, levels 11/40 → 20/40). Its core rules all have research
+behind them (see `research.md`). We keep its text and voice and add to it.
+
+## D2. Simplicity first: the learner sees a conversation
+*2026-12-06*
+
+The upstream skill worked partly because it is simple. Every addition has to run out
+of sight or be off by default. The visible surface is the conversation, the skill map
+when a level changes, and the upstream commands.
+
+## D3. Confidence is inferred, never asked
+*2026-12-06*
+
+A confidence rating on every answer is an aside every turn. Learners already hedge
+("not super confident", "I think…"), so the tutor records that silently. Explicit
+ratings are an opt-in setting.
+
+## D4. No citations by default
+*2026-12-06*
+
+Citations on everything are noise. The tutor cites a source only when asked, or when
+it is unsure of a claim it is teaching.
+
+## D5. Reviews look like ordinary questions
+*2026-12-06*
+
+Due reviews are mixed into the session without being announced. The learner should
+not have to understand spacing or interleaving; the planner handles them.
+
+## D6. Teaching method depends on the kind of knowledge
+*2026-12-06*
+
+Socratic questioning about lookup facts felt pedantic in the pilot. Following the
+Knowledge-Learning-Instruction framework (Koedinger et al. 2012):
+- facts: tell them, then review them later
+- patterns and categories: varied examples and contrasting cases
+- principles: Socratic dialogue
+
+## D7. Beginner mode at levels 0–1
+*2026-12-06*
+
+You can't draw out knowledge that isn't there (the expertise reversal effect). At
+levels 0–1 the tutor uses a short worked example plus an "explain this step" prompt,
+and switches to questioning from level 2.
+
+## D8. Level 5 means explaining it to a real person
+*2026-12-06*
+
+The level-5 test is no longer an LLM-generated scenario. At 4/5 the learner gets a
+short brief and goes to explain the subskill to someone real. They bring back
+whatever the person asked that they couldn't answer, and those questions become
+review items. This spreads the learning and gives a real test.
+
+## D9. Levels follow written rules applied to logged evidence
+*2026-12-06*
+
+The pilot tutor inflated its own percentages. Every graded check is logged with its
+verdict, whether it was prompted, and the inferred confidence. Levels change only by
+the written rule in the skill. A separate grader model is future work (see
+`future-work.md`).
+
+## D10. Run inside Claude, with an artifact as the database and dashboard
+*2026-12-06*
+
+Option A over a standalone web app. The conversation stays in Claude's chat, where
+the pilot worked. One artifact holds the learner model in its database and shows it
+as a dashboard. There is no API key, hosting, or chat UI to build, so all UI effort
+goes into the dashboard. Revisit if Claude's interface turns out to be the limit.
+
+## D11. Learner data lives in the artifact, not the repo
+*2026-12-06*
+
+The repo holds the skill, the page source, specs and decisions. Learner data stays
+in the artifact database under the learner's private `data/users/<id>/` subtree,
+which even the artifact's owner can't read from another account.
+
+## D12. MVP spacing uses a fixed interval ladder, not FSRS
+*2026-12-06*
+
+Inside a chat, the tutor can't run an FSRS library, but it can apply a ladder of
+1, 3, 7, 14, 30, 60 days: up one step on a pass, back to the start on a lapse.
+That is close enough to start with. FSRS comes later, computed in the page.
+
+## D13. A topic has 4–8 subskills and takes about 10–20 hours
+*2026-12-06*
+
+The pilot used about 16k tokens of context per level point. Eight coarse subskills
+taken to 4/5 would pass the ~400k-token automatic compaction point. Anything bigger
+gets split into a curriculum of topics (future work); for the MVP the tutor proposes
+the first topic and notes the rest.
+
+## D14. The tutor owns the topic documents; the page writes only to an inbox
+*2026-12-06*
+
+Writes are last-writer-wins. To avoid overwriting each other, the page never edits
+topic documents. Disputes and level-5 reports go to `inbox`, and the tutor processes
+them at the start of the next session.
