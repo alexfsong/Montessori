@@ -3,6 +3,9 @@
 Everything deliberately left out of the MVP. Roughly in priority order within each
 section. When something here gets built, record the decision in `decisions.md`.
 
+The web app draft (`web-app.md`) designs several of these in one place: FSRS, the
+separate grader, the curriculum layer, implicit review credit and the level-5 loop.
+
 ## Next up
 
 - **Daily review in the page itself.** The `sample` page capability lets a page ask
