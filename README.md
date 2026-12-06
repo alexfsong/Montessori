@@ -34,6 +34,7 @@ https://claude.ai/artifact/DQZCBZCGpXTDq5WC7wCxmJ
 | `docs/decisions.md` | Decisions so far, and why |
 | `docs/mvp-spec.md` | What exists: pieces, data model, rules, checks |
 | `docs/future-work.md` | What was left out, including what v1 tried and cut |
+| `docs/web-app.md` | Design for the Montessori web app, with a link to clickable screens |
 | `docs/research.md` | The learning-science evidence behind the design |
 | `upstream/` | Jane Street's original skill (MIT), kept unchanged as the baseline |
 

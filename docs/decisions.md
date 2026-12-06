@@ -145,3 +145,81 @@ Updates D8. At 4/5 the tutor gives the brief in chat at a natural pause. In a la
 session it asks once whether the learner got to explain it; what they couldn't answer
 gets taught, and one edge-case question then decides 5/5. If they haven't yet, it
 asks again no sooner than 3 days later, and stops asking after two "not yet"s.
+
+## D19. A web app, with the chat as a second way in
+*2026-12-06*
+
+Updates D15 and, once the app's record is live, D16.
+
+The chat works for one topic at a time, but a curriculum, planning across subjects
+and other people need a place of their own. Montessori becomes a web app (design in
+`web-app.md`). The chat stays: the app will run an MCP server, so a Claude chat or
+Claude Code can tutor from the same record on the owner's Claude subscription. Until
+that server exists the skill keeps using `learn/`; then `learn/` is imported once and
+kept read-only, so there is never more than one live record.
+
+## D20. One learner first, then others by invitation
+*2026-12-06*
+
+The owner uses the app alone for about a week, then invites people. Every table
+carries `user_id` and sign-in exists from the start, so adding people takes
+invitations, not a migration. Each person gets their own subjects and record.
+
+## D21. The owner's API key, with an alert above $10 an hour
+*2026-12-06*
+
+The app calls the Claude API with the owner's key. Cost doesn't matter unless it goes
+over $10 an hour. Every model call records its tokens and cost; when the last 60
+minutes cost more than the limit ($10 by default, editable), the app says so in the
+open session and on Settings. It never stops anything by itself. Study in a Claude
+chat runs on the owner's subscription and costs the key nothing unless re-grading is
+switched on. All roles stay on Opus 5.5; a cheaper model is the owner's call.
+
+## D22. TypeScript, Next.js and Postgres
+*2026-12-06*
+
+One language for the pages, the planner and the MCP server, and Postgres for the
+record, with Drizzle for the schema. Hosting is still open.
+
+## D23. Subjects own their skills; transfer is a separate layer
+*2026-12-06*
+
+The first draft shared one skill graph across subjects. Instead, each subject owns
+its skills and the links between them. Connections across subjects ("bridges") live
+in their own module and table, behind a four-call interface. They add placement
+questions and give the guide analogies, but never set a level, schedule a review or
+steer the planner: knowledge doesn't reliably carry from one context to another, so
+it has to be shown, not assumed (Gick & Holyoak 1980; Barnett & Ceci 2002). Switching
+the layer off leaves every subject working.
+
+## D24. The look of a calm, inviting classroom
+*2026-12-06*
+
+The app should feel like a normal, inviting learning environment: daylight and white
+walls, sage felt mats, birch shelves, golden beads for earned levels, and the
+progress page's type (Fraunces and Figtree). No streaks, badges, points, confetti or
+leaderboards; the only motion is a bead dropping into place. First screens:
+https://claude.ai/artifact/FTbEbnyYoCbDsb3oo3DMwq
+
+## D25. Missing facts are told, never hinted at
+*2026-12-06*
+
+Refines the upstream "don't give the answer" rule, which suits reasoning but not
+facts. In dogfooding (Model benchmarks), the tutor asked what setting could make large
+outputs fail, hinted at it, and called it "the part we just discussed", though the
+learner had never been told about the maximum-output-tokens setting. The hints
+produced a confident wrong guess (autocompaction). Now the tutor checks what a
+question depends on before asking: a fact the learner hasn't used correctly is stated
+first, and a wrong answer caused by a missing fact gets the fact at once. Having
+mentioned something doesn't count as the learner knowing it. In the web app the
+observer flags missing facts and the planner tells the guide to state them.
+
+## D26. Host on Vercel with Neon
+*2026-12-06*
+
+Settles hosting, left open in D22. Vercel runs Next.js with no setup, and a guide turn
+streams well inside its 300-second function limit; the architect lays out one unit
+per call to stay inside it. Neon's free Postgres scales to zero between sessions
+rather than pausing a project after a week idle. Fly stays the fallback if anything
+needs to run longer. Vercel's free plan is for non-commercial use; move to Pro if that
+changes.
