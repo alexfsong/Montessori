@@ -5,9 +5,11 @@ section. When something here gets built, record the decision in `decisions.md`.
 
 ## Next up
 
-- **Daily review in the dashboard itself.** The `sample` page capability lets a page
-  ask Claude directly, so the dashboard could run today's 3–5 review questions without
-  a chat session. That would be the lowest-friction daily habit.
+- **Daily review in the page itself.** The `sample` page capability lets a page ask
+  Claude directly, so the page could run today's 3–5 review questions without a chat
+  session. That would be the lowest-friction daily habit, but it would be the page's
+  first write and a second place to learn, so it has to stay as simple as the chat
+  (D15).
 - **A daily nudge.** At most one per day ("5 quick questions, about 4 min"), through a
   scheduled task or a task-list connector.
 - **FSRS scheduling** (`fsrs` / `ts-fsrs`) computed in the page, replacing the fixed
@@ -57,9 +59,27 @@ These suit learners who are improving the system, not just learning with it.
 - A shared topic: several learners on the same topic, each with a private learner
   model, and aggregated misconceptions visible to a teacher.
 
+## Tried in v1 and cut
+
+The first dashboard (2026-12-06) had all of these. They were removed because they
+left it unclear what to do, or showed machinery that should stay hidden (D15, D17).
+Bring one back only with a reason that outweighs that.
+
+- A "Today" card with the number of reviews due and a "Copy start message" button
+- "Watch for": the open misconceptions
+- "Explain it to someone": the level-5 brief on the page, and a form to report back
+- "Where you are": notes on what was covered and what's next
+- A drawer per subskill with the checks behind its level, and a re-test request
+- Subskills labelled by kind of knowledge
+- Faded beads for overdue reviews, and faint beads past the target
+- The `inbox` document the page wrote to, and the per-viewer `data/users/<id>/` storage
+
 ## Open questions
 
 - Is 4–8 subskills right for every topic, or should size follow measured hours?
 - How strict should "unprompted" be? Today the rule is "not within 3 turns of being
   told".
 - Should reviews ever be announced, for learners who like knowing?
+- Is the page worth keeping, or is the menu in chat enough?
+- Reviews only come up when the learner opens that topic. Should the menu hint that
+  an untouched topic is fading?

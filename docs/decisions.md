@@ -104,3 +104,44 @@ the first topic and notes the rest.
 Writes are last-writer-wins. To avoid overwriting each other, the page never edits
 topic documents. Disputes and level-5 reports go to `inbox`, and the tutor processes
 them at the start of the next session.
+
+## D15. The chat is the interface; the page only mirrors progress
+*2026-12-06*
+
+Supersedes the dashboard half of D10, and D14.
+
+The first dashboard tried to steer learning from outside the conversation: a start
+message to copy, a re-test form, an "explain it to someone" card, a watch-for list
+and notes on where you were. In use it was unclear what to do there, and it showed
+the machinery D2 and D5 say to hide. Everything now happens in chat: "continue
+<topic>" picks a topic up, "/montessori" or "my topics" shows a menu, and "teach me X"
+starts one. The page is read-only: each topic's beads, when it was last studied, and
+the words to say to pick it up. It writes nothing, so the inbox is gone.
+
+## D16. Topics live in one owner-only collection, `learn/`
+*2026-12-06*
+
+Supersedes D11's choice of `data/users/<id>/`. Learner data still stays out of the
+repo.
+
+The per-viewer subtree made every session start with an identity lookup, for a page
+only its owner uses. Topics and session logs now sit in `learn/`, under the root rule
+that only the owner (or an Editor, if one is ever invited) reads or writes. The old
+`data/users/{self}` rule is still declared because the server won't remove a single
+rule; nothing is stored under it.
+
+## D17. Nothing internal is shown
+*2026-12-06*
+
+Kinds of knowledge, targets, review schedules, misconception lists, evidence logs and
+field names stay in the database. The learner sees topics, subskill names, levels and
+what's next, in chat and on the page. Labelling subskills by kind on the first
+dashboard exposed an implementation detail that didn't help anyone learn.
+
+## D18. Level 5 is arranged in conversation
+*2026-12-06*
+
+Updates D8. At 4/5 the tutor gives the brief in chat at a natural pause. In a later
+session it asks once whether the learner got to explain it; what they couldn't answer
+gets taught, and one edge-case question then decides 5/5. If they haven't yet, it
+asks again no sooner than 3 days later, and stops asking after two "not yet"s.

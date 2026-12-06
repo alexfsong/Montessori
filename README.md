@@ -1,46 +1,43 @@
 # Montessori
 
-A personal learning system built on a Socratic tutor that runs inside Claude.
+A personal learning system: a Socratic tutor that runs inside Claude and remembers you
+between conversations.
 
-You learn by talking to the tutor, the same way as with Jane Street's
+You learn by talking to it, the same way as with Jane Street's
 [`socratic-tutor`](upstream/socratic-tutor/SKILL.md) skill. What this project adds
-works out of sight: a learner model that persists between sessions, reviews spaced
-across days, a teaching method matched to the kind of knowledge, and a quiet
-dashboard that shows where you stand. At 4/5 it sends you to explain what you know
-to a real person.
+stays out of sight: progress that carries over between chats, reviews spaced across
+days and slipped in as ordinary questions, and teaching matched to the material. At
+4/5 it sends you to explain what you know to a real person.
 
-**Design rule:** the learner sees a conversation. Everything else stays hidden unless
-they go looking for it.
+## Use it
 
-## Status
+Say to Claude:
 
-The MVP is built. The dashboard is live (private):
+- **"continue Kubernetes"** to pick a topic up where you left off
+- **"my topics"** (or `/montessori`) to see what you're learning and choose
+- **"teach me how DNS works"** to start something new
+
+That works in Claude Code with this repo open, where the skill loads from
+`.claude/skills/montessori/`, or on claude.ai with that folder uploaded as a skill and
+the Claude artifacts connector on.
+
+The progress page (private) shows where you are, and nothing else:
 https://claude.ai/artifact/DQZCBZCGpXTDq5WC7wCxmJ
-
-## Start a session
-
-- **Claude Code, in this repo:** say *"Montessori: today's session for Kubernetes"*,
-  or *"Montessori: teach me <topic>"*. The skill is in `.claude/skills/montessori/`.
-- **claude.ai chat:** upload `.claude/skills/montessori/` as a skill, keep the Claude
-  artifacts connector on, and say the same.
 
 ## Layout
 
 | Path | What it is |
 |---|---|
 | `.claude/skills/montessori/SKILL.md` | The tutor |
-| `dashboard/index.html` | Source of the dashboard artifact |
-| `docs/mvp-spec.md` | What was built: pieces, data model, rules, acceptance checks |
-| `docs/decisions.md` | Decisions made so far, and why |
-| `docs/future-work.md` | Everything deliberately left out of the MVP |
+| `page/index.html` | Source of the progress page |
+| `CLAUDE.md` | How Claude should treat this repo |
+| `docs/decisions.md` | Decisions so far, and why |
+| `docs/mvp-spec.md` | What exists: pieces, data model, rules, checks |
+| `docs/future-work.md` | What was left out, including what v1 tried and cut |
 | `docs/research.md` | The learning-science evidence behind the design |
 | `upstream/` | Jane Street's original skill (MIT), kept unchanged as the baseline |
 
-## Changing the dashboard
-
-Edit `dashboard/index.html`, then republish it to the same artifact (slug
-`64779c32-5ae8-4130-9557-4c0bb002f8dd`). Learner data lives in the artifact's
-database, not in this repo.
+Learner data lives in the page's database, never in this repo.
 
 ## Credit
 
