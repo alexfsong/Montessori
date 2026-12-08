@@ -18,8 +18,9 @@ Say to Claude:
 - **"teach me how DNS works"** to start something new
 
 That works in Claude Code with this repo open, where the skill loads from
-`.claude/skills/montessori/`, or on claude.ai with that folder uploaded as a skill and
-the Claude artifacts connector on.
+`.claude/skills/montessori/`, or on claude.ai with that folder uploaded as a skill.
+Either way the Montessori connector keeps your record; see `app/README.md` to connect
+it.
 
 The progress page (private) shows where you are, and nothing else:
 https://claude.ai/artifact/DQZCBZCGpXTDq5WC7wCxmJ
@@ -29,7 +30,8 @@ https://claude.ai/artifact/DQZCBZCGpXTDq5WC7wCxmJ
 | Path | What it is |
 |---|---|
 | `.claude/skills/montessori/SKILL.md` | The tutor |
-| `page/index.html` | Source of the progress page |
+| `app/` | The server that keeps the record: MCP connector, Next.js on Vercel, Postgres on Neon |
+| `page/index.html` | Source of the old progress page |
 | `CLAUDE.md` | How Claude should treat this repo |
 | `docs/decisions.md` | Decisions so far, and why |
 | `docs/mvp-spec.md` | What exists: pieces, data model, rules, checks |
@@ -38,7 +40,7 @@ https://claude.ai/artifact/DQZCBZCGpXTDq5WC7wCxmJ
 | `docs/research.md` | The learning-science evidence behind the design |
 | `upstream/` | Jane Street's original skill (MIT), kept unchanged as the baseline |
 
-Learner data lives in the page's database, never in this repo.
+Learner data lives in the server's database, never in this repo.
 
 ## Credit
 
