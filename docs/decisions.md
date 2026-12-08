@@ -223,3 +223,21 @@ per call to stay inside it. Neon's free Postgres scales to zero between sessions
 rather than pausing a project after a week idle. Fly stays the fallback if anything
 needs to run longer. Vercel's free plan is for non-commercial use; move to Pro if that
 changes.
+
+## D27. The record moves to an MCP server first
+*2026-12-08*
+
+Builds the web app from the back, starting with what the chat needs. The skill had grown
+to about 330 lines, mostly bookkeeping (document shapes, review boxes, write
+checkpoints) that every line of teaching had to compete with. Now a server keeps the
+record and makes the decisions that are rules, not judgment: the level rule, FSRS review
+scheduling (replacing the box ladder), misconception status, and spending. Each tool
+result carries a `directive` saying what to do next. The skill is back to about the
+size of upstream: teaching, plus which tool to call when.
+
+- The chat still grades, because it saw the answer. With `REGRADE=on` an observer on
+  the API key re-grades each check strictly, and its verdict wins (separate grader,
+  D21).
+- The connector is a secret address until invitations need real sign-in.
+- The three topics were imported from the artifact database; the progress page and its
+  database are left as they are for now.
