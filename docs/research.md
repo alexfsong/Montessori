@@ -4,6 +4,8 @@ What learning science says about each part of the tutor. Jane Street's skill cit
 none of this; the links are to sources checked on 2026-12-06, and the rest are
 well-known papers cited from memory.
 
+Person-level questions (enjoyment, self-efficacy, individual differences, how to tell, how to test) are in [research-person.md](research-person.md).
+
 ## Summary
 
 | Part | Evidence | Verdict |
