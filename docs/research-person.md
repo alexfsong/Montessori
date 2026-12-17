@@ -88,7 +88,7 @@ real mastery experiences (Talsma) are.
 
 | Factor | Evidence | Verdict | Change method? |
 |---|---|---|---|
-| **Prior knowledge** | [Tetzlaff et al. 2025](https://www.pedocs.de/frontdoor.php?source_opus=34113) (meta-analysis, 60 studies, N=5,924, from search summary; this link did not resolve from the sandbox, so unchecked): low-prior learners gain from high assistance (d≈0.51), high-prior learners from low assistance (d≈−0.43 for high assistance). Kalyuga 2007 review | **Strong** | **Yes.** It is the one to adapt on. D7 does this at levels 0–1 using level as proxy; level is per subskill, which is right, since prior knowledge is domain-specific |
+| **Prior knowledge** | [Tetzlaff et al. 2025](https://www.pedocs.de/frontdoor.php?source_opus=34113) (meta-analysis, 60 studies, N=5,924, from search summary; this link did not resolve from the sandbox, so unchecked): low-prior learners gain from high assistance (d≈0.51), high-prior learners from low assistance (d≈−0.43 for high assistance). Kalyuga 2007 review (expertise reversal; from memory) | **Strong** | **Yes.** It is the one to adapt on. D7 does this at levels 0–1 using level as proxy; level is per subskill, which is right, since prior knowledge is domain-specific |
 | **Goals** | Hulleman & Harackiewicz (above); goal-orientation work (from memory) | Supported for interest; weak for method | Mostly content and order, not method: choose examples and the order from the goal |
 | **Reading level / language** | No LLM-tutor study found; plausible from cognitive load | Plausible | Yes, cheaply: match vocabulary and length of the learner's own messages; define terms |
 | **Working memory** | Cowan 2001 (from memory); working-memory capacity moderates cognitive-load effects (from memory) | Plausible, hard to measure | Not directly. Keep steps small for everyone; for those who ask to slow down, do |
@@ -109,7 +109,7 @@ extrapolating to a self-chosen adult topic is a guess.
 None of these needs a questionnaire. Reliability is my judgment, not measured;
 validating each is part of Q5.
 
-| Factor | Observable signal in the transcript | Reliability | What the tutor does | New record field? |
+| Factor | Observable signal in the transcript | Reliability (verdict) | What the tutor does | New record field? |
 |---|---|---|---|---|
 | Prior knowledge | Whether the learner uses terms correctly unprompted; the diagnostic result; wrong-answer pattern (missing fact vs. wrong model) | High (already used: level, `prompted`, `verdict`) | Worked example vs. question; tell the fact (D25) | No |
 | Competence / efficacy | Hedging ("I think", "not sure"), answer length shrinking, "I guess" | Medium (already `confidence`, D3) | Smaller next step after low confidence and a right answer; reassure with evidence | No |
@@ -122,7 +122,15 @@ validating each is part of Q5.
 | Explicit preference | "Just tell me", "give me an example first" | High, since volunteered | Honor it (autonomy); log it | `note` already exists |
 
 A volunteered preference is not a questionnaire, and honoring it is consistent with D3.
-Nothing here relies on learning styles.
+Nothing here relies on learning styles. The verdict scale is the Reliability column:
+High = use it to act; Medium = act gently and let it accumulate; Low = never act on it alone.
+
+**What this means for the tutor**
+- Do: act on the objective signals (miscalibration, wrong-answer pattern, stated goal)
+  at once; treat mood and interest signals as hints that need two or more in a row;
+  honor volunteered preferences.
+- Avoid: any questionnaire or "how are you feeling?" check-in (D3); acting on one curt
+  reply; inferring a learner type from style of writing.
 
 ## Q5. Testing a change
 
@@ -156,38 +164,49 @@ with a tolerance for noise. Real signal needs several learners.
   tutor follows a rule, **not** that the rule improves learning. Only the learner's
   measures above, over time, show that.
 
+**What this means for the tutor**
+- Do: none of this changes what the tutor says in a session. It tells the owner what
+  to look at (level change, delayed re-tests, return gaps) and what to build next
+  (the transcript eval).
+- Avoid: claiming a method change "works" from one learner's level changes or from a
+  transcript eval alone; adding a routine rating prompt (D3).
+
 ## Design changes this implies
 
 Ordered by expected value. "Small" = prompt/skill text; "large" = schema or server work.
 
 1. **Make success visible and specific** (small). Q2: Talsma — performance builds
    efficacy. At session end and on level-ups, name what the learner can now do
-   that they couldn't. Extends D3's silent confidence tracking. Touches the montessori
-   skill and the server's session summary.
+   that they couldn't. Extends D3's silent confidence tracking. Touches `.claude/skills/montessori/SKILL.md`
+   and the session summary in `app/src/lib/service.ts`.
 2. **Keep the "no flattery, strict grading" rule and state it as an efficacy rule**
    (small). Q2: mindset effects are small, accurate success is what matters. No
-   conflict with D3/D25; it supports them. Nothing to change beyond not adding mindset talk.
-3. **Respond to frustration signals** (small). Q4/Q1: after a run of wrong answers or
+   conflict with D3/D25; it supports them. Nothing to change beyond not adding mindset
+   talk; at most one line in `.claude/skills/montessori/SKILL.md`.
+3. **Respond to frustration signals** (small; 3b is large). Q4/Q1: after a run of wrong answers or
    curt replies, drop to a worked example, say the topic is hard, and shrink the step.
    *Tension with D6/D7:* D7 switches on level, this would also switch on the learner's
-   state, so a level-3 learner can get a worked example. Touches the skill; optional
-   `mood` note in the record (large if stored).
+   state, so a level-3 learner can get a worked example. Touches
+   `.claude/skills/montessori/SKILL.md`. 3b (large, optional): store a per-session
+   `mood` note in `app/src/db/schema.ts`; not needed for 3.
 4. **Offer small real choices** (small). Q1: autonomy plus structure. Example: "trace one
    request or look at a failing one?" Extends D5's invisible planning without
    making the learner manage it.
 5. **Start from the goal** (small). Q1/Q3: open each subskill by linking it to the stated
-   goal. Uses existing `goal` and `context`.
+   goal. Uses existing `goal` and `context`;
+   edit `.claude/skills/montessori/SKILL.md` only. Extends D13's scoping around the goal.
 6. **Adapt method on state, not just level, for prior knowledge** (small).
    Q3: expertise reversal is the strongest result. D7 is level-based; allow a fast
    learner at level 0 (shown by unprompted correct use) to skip the worked example.
    *Would refine* D7.
 7. **Re-engagement after a gap** (large). Q4: return days and abandonment are derivable
    from `sessions`. A greeting that offers to resize the scope. Server change in the
-   planner.
+   planner (`app/src/lib/service.ts`, `app/src/lib/rules.ts`). Extends D12's spacing.
 8. **Build the transcript eval** (large). Q5, "Know if it works". Required before 3
-   and 6 can be judged.
+   and 6 can be judged. Extends D9 (levels follow written rules on logged evidence);
+   new files under a future `evals/` directory, none in the skill or `app/` yet.
 9. **Learning styles: record the decision not to use them** (small). Q3. Add a D-entry
-   if anyone proposes it. Touches `docs/decisions.md`.
+   if anyone proposes it. Touches `docs/decisions.md` only; extends D3.
 
 Contradictions to call out: item 3 and 6 bend D7 (method by level) toward method by
 observed state. Nothing here requires asking questionnaires, so D3 stands. D6 and D25
