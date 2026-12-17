@@ -408,6 +408,7 @@ export async function createTopic(
 }
 
 // One-time import of a v2 `learn/` topic document (and optionally its logs).
+/* eslint-disable @typescript-eslint/no-explicit-any -- v2 documents are untyped JSON from the old artifact database */
 export async function importTopic(userId: string, doc: Record<string, any>, logs: Record<string, any>[] = []) {
   const subs = Object.entries(doc.subskills ?? {}) as [string, any][];
   subs.sort((x, y) => (x[1].order ?? 0) - (y[1].order ?? 0));
@@ -468,6 +469,7 @@ export async function importTopic(userId: string, doc: Record<string, any>, logs
     }
   return { imported: doc.title, skills: rows.length, checks: n };
 }
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 export async function forgetTopic(userId: string, topic: string) {
   const s = await findSubject(userId, topic);
