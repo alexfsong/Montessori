@@ -1,8 +1,25 @@
+import { Suspense } from "react";
+import { menuLine } from "@/lib/rules";
+import { requireOwnerPage } from "@/lib/session";
+import { topicList } from "@/lib/service";
+import { Page, SignOut } from "./ui";
+
+async function Topics() {
+  const uid = await requireOwnerPage();
+  const topics = await topicList(uid);
+  if (!topics.length) return <p>No topics yet. Start one in the chat.</p>;
+  return (
+    <pre style={{ fontSize: 14, overflowX: "auto" }}>{topics.map((t) => menuLine(t)).join("\n")}</pre>
+  );
+}
+
 export default function Home() {
   return (
-    <main style={{ maxWidth: 640, margin: "80px auto", padding: "0 24px", fontFamily: "system-ui, sans-serif", lineHeight: 1.5 }}>
-      <h1 style={{ fontFamily: "Georgia, serif" }}>Montessori</h1>
-      <p>The app&apos;s screens come later. For now, study in a Claude chat through the Montessori connector.</p>
-    </main>
+    <Page title="Montessori">
+      <Suspense fallback={<p>Loading…</p>}>
+        <Topics />
+        <p><a href="/settings/security">Passkeys</a> · <SignOut /></p>
+      </Suspense>
+    </Page>
   );
 }

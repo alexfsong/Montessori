@@ -166,3 +166,32 @@ export const curriculumChanges = pgTable("curriculum_changes", {
   change: jsonb("change").$type<Record<string, unknown>>().notNull(),
   createdAt: created(),
 });
+
+// Sign-in (D31). Passkeys belong to a user; login sessions hold only a hash of the cookie token.
+export const passkeys = pgTable("passkeys", {
+  id: id(),
+  userId: userId(),
+  credentialId: text("credential_id").notNull().unique(),
+  publicKey: text("public_key").notNull(), // base64url
+  counter: integer("counter").notNull().default(0),
+  transports: jsonb("transports").$type<string[]>().notNull().default([]),
+  label: text("label").notNull().default(""),
+  createdAt: created(),
+  lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+});
+
+export const loginSessions = pgTable("login_sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  userId: userId(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: created(),
+});
+
+// One-use WebAuthn challenges, and (purpose "setup_fail") the failed /setup tries behind the throttle.
+export const authChallenges = pgTable("auth_challenges", {
+  id: id(),
+  challenge: text("challenge").notNull(),
+  purpose: text("purpose").notNull(), // register | login | setup_fail
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: created(),
+});

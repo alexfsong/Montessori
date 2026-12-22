@@ -5,11 +5,10 @@ import { observe } from "./grader";
 import { spendNotice } from "./cost";
 import { formatReport, retestReport } from "./retention";
 import {
-  ago,
   applyLevel,
-  bar,
   day,
   grade,
+  menuText,
   misconceptionStatus,
   nextCard,
   reviveCard,
@@ -54,16 +53,21 @@ async function subjectSkills(subjectId: string) {
 
 // ---------- menu ----------
 
-export async function myTopics(userId: string): Promise<string> {
+export interface TopicRow { slug: string; title: string; levels: number[]; updatedAt: Date }
+
+/** The owner's topics, most recently studied first, as data. `myTopics` is this, as text for the chat. */
+export async function topicList(userId: string): Promise<TopicRow[]> {
   const subs = await db.select().from(subjects).where(eq(subjects.userId, userId)).orderBy(desc(subjects.updatedAt));
-  if (!subs.length) return "No topics yet.";
-  const lines: string[] = [];
+  const out: TopicRow[] = [];
   for (const s of subs) {
     const rows = await subjectSkills(s.id);
-    const levels = rows.map((r) => r.state?.level ?? 0);
-    lines.push(`${s.title.padEnd(26).slice(0, 26)}  ${bar(levels)}   ${ago(s.updatedAt)}`);
+    out.push({ slug: s.slug, title: s.title, levels: rows.map((r) => r.state?.level ?? 0), updatedAt: s.updatedAt });
   }
-  return ["Show this menu to the learner in a code block, then ask: \"Which one, or what would you like to learn instead?\"", "", ...lines].join("\n");
+  return out;
+}
+
+export async function myTopics(userId: string): Promise<string> {
+  return menuText(await topicList(userId));
 }
 
 // ---------- starting a session ----------

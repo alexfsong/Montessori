@@ -97,3 +97,16 @@ export function ago(d: Date, now = new Date()): string {
   if (days < 14) return `${days} days ago`;
   return `${Math.floor(days / 7)} weeks ago`;
 }
+
+export function menuLine(t: { title: string; levels: number[]; updatedAt: Date }, now = new Date()): string {
+  return `${t.title.padEnd(26).slice(0, 26)}  ${bar(t.levels)}   ${ago(t.updatedAt, now)}`;
+}
+
+export function menuText(topics: { title: string; levels: number[]; updatedAt: Date }[], now = new Date()): string {
+  if (!topics.length) return "No topics yet.";
+  return [
+    "Show this menu to the learner in a code block, then ask: \"Which one, or what would you like to learn instead?\"",
+    "",
+    ...topics.map((t) => menuLine(t, now)),
+  ].join("\n");
+}

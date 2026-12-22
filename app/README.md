@@ -28,6 +28,19 @@ Live: https://montessori-gilt.vercel.app
 | `REGRADE` | `on` to re-grade every chat check with the observer. Default off. |
 | `SPEND_ALERT_PER_HOUR` | Dollars per hour before a notice. Default 10. |
 
+## Sign-in (D31)
+
+The browser pages use a passkey. Set `WEBAUTHN_RP_ID=montessori-gilt.vercel.app` and
+`WEBAUTHN_ORIGIN=https://montessori-gilt.vercel.app` in Vercel **before** merging: a
+production build without them refuses to sign anyone in. (Outside production they come
+from the request host.)
+
+- First time, or a new device, or a lost one: open `/setup`, enter `MCP_SECRET`, and
+  register a passkey. Keep a spare. `/settings/security` lists and removes passkeys.
+- Five wrong secrets in 15 minutes lock `/setup` until the window passes.
+- Passkeys are tied to the domain. After a move, repeat `/setup` on the new host.
+- Local dev: `localhost` works, with the same steps.
+
 ## Connect Claude
 
 The connector address is `https://montessori-gilt.vercel.app/api/mcp/<MCP_SECRET>`.
