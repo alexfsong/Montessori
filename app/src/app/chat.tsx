@@ -81,7 +81,10 @@ export function Chat({ id, initial, initialState }: { id: string; initial: Shown
     return () => clearInterval(t);
   }, [state, busy, refresh]);
 
-  useEffect(() => bottom.current?.scrollIntoView({ behavior: "smooth" }), [shown, busy]);
+  // Braces matter: newer browsers return a promise from scrollIntoView, and React would call it as the cleanup.
+  useEffect(() => {
+    void bottom.current?.scrollIntoView({ behavior: "smooth" });
+  }, [shown, busy]);
 
   function send(e: React.FormEvent) {
     e.preventDefault();

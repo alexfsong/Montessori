@@ -1,5 +1,5 @@
 // Database wiring for the web app's sessions (D32): the pieces tutor.ts and the routes share.
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { SKILL } from "@/generated/skill";
 import { logCall } from "./cost";
@@ -56,10 +56,19 @@ export async function endFromCheckpoint(sessionId: string) {
 export async function openAppSession(userId: string, slug: string): Promise<{ sessionId: string; resumed: boolean } | { error: string }> {
   const [subject] = await db.select().from(subjects).where(and(eq(subjects.userId, userId), eq(subjects.slug, slug)));
   if (!subject) return { error: "No such topic." };
+  // One Continue at a time per topic: a double tap or a second device waits, then resumes the session the first one opened.
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`set local lock_timeout = '10s'`);
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${subject.id}, 0))`);
+    return resumeOrStart(userId, slug, subject.id);
+  });
+}
+
+async function resumeOrStart(userId: string, slug: string, subjectId: string): Promise<{ sessionId: string; resumed: boolean } | { error: string }> {
   const open = await db
     .select()
     .from(sessions)
-    .where(and(eq(sessions.subjectId, subject.id), eq(sessions.via, "app"), isNull(sessions.endedAt)))
+    .where(and(eq(sessions.subjectId, subjectId), eq(sessions.via, "app"), isNull(sessions.endedAt)))
     .orderBy(desc(sessions.startedAt));
   const now = new Date();
   for (const s of open) {

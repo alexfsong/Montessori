@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "build:local": "node scripts/copy-skill.mjs && next build",
-    "test": "tsx --test src/lib/*.test.ts"
+    "test": "tsx --test src/lib/*.test.ts",
+    "try": "bash scripts/try/run.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
@@ -36,6 +37,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "playwright-core": "^1.63.0",
     "tsx": "^4.23.15",
     "typescript": "^5"
   }

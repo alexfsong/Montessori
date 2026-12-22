@@ -1,6 +1,7 @@
 // What routes and pages call to find the signed-in owner. The database decides, never the proxy alone.
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { COOKIE, relyingParty, sameOrigin, userForToken } from "./auth";
 import { dbStore } from "./auth-store";
 import { guardOwner, guardSession } from "./route-guard";
@@ -8,6 +9,8 @@ import { ownerId } from "./service";
 import { ownedSession } from "./turn-store";
 
 export async function currentOwner(): Promise<string | null> {
+  // Everything after this depends on the time (login expiry, stale replies), so Next must not prerender or prefetch it.
+  await connection();
   const token = (await cookies()).get(COOKIE)?.value;
   const uid = await userForToken(dbStore, token);
   if (!uid) return null;

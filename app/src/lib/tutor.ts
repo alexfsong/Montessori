@@ -107,7 +107,7 @@ export async function runReply(ctx: Ctx, store: TutorStore, svc: TutorService, c
         messages: w.messages,
         tools: true,
         noTools: round === MAX_TOOL_ROUNDS, // the cap: one last call that may only speak
-        maxTokens: 4000,
+        maxTokens: 16000, // thinking counts toward this, so leave room or a long think cuts the reply off
       });
     } catch (e) {
       await store.finish(ctx.sessionId, row.seq, [], "failed");
@@ -212,7 +212,7 @@ export async function summarise(ctx: Ctx, store: TutorStore, client: ModelClient
       role: "summariser",
       system: [{ text: SUMMARY_SYSTEM }],
       messages: [{ role: "user", content: [text(prompt)] }],
-      maxTokens: 2000,
+      maxTokens: 8000,
     });
     await ctx.log("summariser", reply);
     const notes = parseNotes(reply.content.filter((b) => b.type === "text").map((b) => String(b.text)).join(""));

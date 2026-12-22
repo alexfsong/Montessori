@@ -86,6 +86,9 @@ npm install
 npx tsc --noEmit
 ```
 
+`npm run try` runs the built app end to end in a real browser, with a throwaway local Postgres and a scripted model
+(needs the Postgres server binaries and Chrome). Run it after any change to a page, a session route or sign-in.
+
 `npm run build` migrates the database first (`drizzle-kit migrate`), so deploys
 migrate Neon; preview builds on Vercel skip that. Use `npm run build:local` to build without it. After changing the
 schema, run `npx drizzle-kit generate` and commit the new migration.
