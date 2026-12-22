@@ -3,6 +3,7 @@ import { and, asc, desc, eq, inArray, lte, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { observe } from "./grader";
 import { spendNotice } from "./cost";
+import { sessionPatch } from "./transcript";
 import { formatReport, retestReport } from "./retention";
 import {
   applyLevel,
@@ -72,7 +73,7 @@ export async function myTopics(userId: string): Promise<string> {
 
 // ---------- starting a session ----------
 
-export async function startSession(userId: string, topic?: string) {
+export async function startSession(userId: string, topic?: string, via: "chat" | "app" = "chat") {
   let subject = topic ? await findSubject(userId, topic) : undefined;
   if (!subject && !topic) {
     // "continue" with no topic: the most recently studied one.
@@ -96,7 +97,7 @@ export async function startSession(userId: string, topic?: string) {
   await db.update(subjects).set({ sessions: n, updatedAt: now }).where(eq(subjects.id, subject.id));
   const [session] = await db
     .insert(sessions)
-    .values({ userId, subjectId: subject.id, via: "chat", agenda: { due: due.map((d) => d.skill.key), focus: focus?.skill.key ?? null } })
+    .values({ userId, subjectId: subject.id, via, agenda: { due: due.map((d) => d.skill.key), focus: focus?.skill.key ?? null } })
     .returning();
 
   const first = due[0]
@@ -328,13 +329,12 @@ async function nextDirective(
 
 // ---------- ending ----------
 
-export async function endSession(
-  userId: string,
-  a: { session_id: string; handover_notes: string; skill_notes?: Record<string, string>; focus?: string | null },
-) {
+export interface Handover { session_id: string; handover_notes: string; skill_notes?: Record<string, string>; focus?: string | null }
+
+async function saveHandover(a: Handover, end: boolean) {
   const [session] = await db.select().from(sessions).where(eq(sessions.id, a.session_id));
   if (!session) return { error: "Unknown session_id." };
-  await db.update(sessions).set({ endedAt: new Date(), summary: a.handover_notes }).where(eq(sessions.id, session.id));
+  await db.update(sessions).set(sessionPatch(a.handover_notes, end)).where(eq(sessions.id, session.id));
   await db
     .update(subjects)
     .set({ notes: a.handover_notes, focus: a.focus ?? undefined, updatedAt: new Date() })
@@ -344,6 +344,15 @@ export async function endSession(
     if (s) await db.update(skillState).set({ note }).where(eq(skillState.skillId, s.id));
   }
   return { saved: true };
+}
+
+export async function endSession(_userId: string, a: Handover) {
+  return saveHandover(a, true);
+}
+
+/** The same writes as endSession, but the session stays open (app sessions, D32). */
+export async function checkpointSession(a: Handover) {
+  return saveHandover(a, false);
 }
 
 // ---------- creating, importing, forgetting ----------
