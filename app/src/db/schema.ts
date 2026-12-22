@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
   doublePrecision,
@@ -115,6 +116,8 @@ export const sessions = pgTable("sessions", {
   via: text("via").notNull().default("chat"), // chat | app
   agenda: jsonb("agenda").$type<Record<string, unknown>>().notNull().default({}),
   summary: text("summary").notNull().default(""),
+  contextSummary: text("context_summary").notNull().default(""), // running summary of older turns (D32)
+  summarisedThrough: integer("summarised_through").notNull().default(0), // turns up to this seq are in contextSummary
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
   endedAt: timestamp("ended_at", { withTimezone: true }),
 });
@@ -166,3 +169,67 @@ export const curriculumChanges = pgTable("curriculum_changes", {
   change: jsonb("change").$type<Record<string, unknown>>().notNull(),
   createdAt: created(),
 });
+
+// Sign-in (D31). Passkeys belong to a user; login sessions hold only a hash of the cookie token.
+export const passkeys = pgTable("passkeys", {
+  id: id(),
+  userId: userId(),
+  credentialId: text("credential_id").notNull().unique(),
+  publicKey: text("public_key").notNull(), // base64url
+  counter: integer("counter").notNull().default(0),
+  transports: jsonb("transports").$type<string[]>().notNull().default([]),
+  label: text("label").notNull().default(""),
+  createdAt: created(),
+  lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+});
+
+export const loginSessions = pgTable("login_sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  userId: userId(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: created(),
+});
+
+// One-use WebAuthn challenges, and (purpose "setup_fail") the failed /setup tries behind the throttle.
+export const authChallenges = pgTable("auth_challenges", {
+  id: id(),
+  challenge: text("challenge").notNull(),
+  purpose: text("purpose").notNull(), // register | login | setup_fail
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: created(),
+});
+
+// The saved conversation (D32). One row per model message; `content` is the API's content blocks.
+export const turns = pgTable(
+  "turns",
+  {
+    id: id(),
+    userId: userId(),
+    sessionId: uuid("session_id").notNull().references(() => sessions.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull(),
+    role: text("role").notNull(), // user | assistant
+    content: jsonb("content").$type<unknown[]>().notNull(),
+    status: text("status").notNull().default("complete"), // complete | streaming | failed
+    clientId: text("client_id"), // the browser's id for a typed message; makes a repeat harmless
+    createdAt: created(),
+  },
+  (t) => [
+    uniqueIndex("turns_session_seq").on(t.sessionId, t.seq),
+    uniqueIndex("turns_session_client").on(t.sessionId, t.clientId),
+    // One reply in flight per session: a second writer's insert conflicts instead of interleaving.
+    uniqueIndex("turns_one_streaming").on(t.sessionId).where(sql`${t.status} = 'streaming'`),
+  ],
+);
+
+// A graded answer is recorded once per user turn however often the reply is retried.
+export const toolRuns = pgTable(
+  "tool_runs",
+  {
+    id: id(),
+    sessionId: uuid("session_id").notNull().references(() => sessions.id, { onDelete: "cascade" }),
+    key: text("key").notNull(),
+    result: jsonb("result").$type<Record<string, unknown>>().notNull(),
+    createdAt: created(),
+  },
+  (t) => [uniqueIndex("tool_runs_session_key").on(t.sessionId, t.key)],
+);

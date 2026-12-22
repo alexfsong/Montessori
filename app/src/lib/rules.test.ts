@@ -152,3 +152,16 @@ test("misconception: two correct checks on the same day do not resolve it", () =
 test("misconception: resolved after correct checks on two different days", () => {
   assert.equal(misconceptionStatus(2, 1, ["2026-01-02", "2026-01-05"]), "resolved");
 });
+
+test("topicList returns the same topics, levels and order as myTopics", async () => {
+  const { menuText, menuLine } = await import("./rules");
+  const now = new Date("2026-01-10T00:00:00Z");
+  const topics = [
+    { slug: "a", title: "Alpha", levels: [5, 3], updatedAt: new Date("2026-01-09T00:00:00Z") },
+    { slug: "b", title: "Beta", levels: [0], updatedAt: new Date("2025-12-01T00:00:00Z") },
+  ];
+  const lines = menuText(topics, now).split("\n").slice(2);
+  assert.deepEqual(lines, topics.map((t) => menuLine(t, now)));
+  assert.equal(menuText([], now), "No topics yet.");
+  assert.match(lines[0], /^Alpha\s+█+░*\s+80%\s+yesterday$/);
+});

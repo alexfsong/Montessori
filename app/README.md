@@ -24,9 +24,39 @@ Live: https://montessori-gilt.vercel.app
 |---|---|
 | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Neon, pooled and direct. Set. |
 | `MCP_SECRET` | The last part of the connector address. Set. |
-| `ANTHROPIC_API_KEY` | Only needed for `REGRADE=on`. Add it yourself in Vercel, marked sensitive. |
+| `ANTHROPIC_API_KEY` | The web app's tutor spends it on every turn (D32), and `REGRADE=on` uses it. Add it yourself in Vercel, marked sensitive. |
 | `REGRADE` | `on` to re-grade every chat check with the observer. Default off. |
 | `SPEND_ALERT_PER_HOUR` | Dollars per hour before a notice. Default 10. |
+
+## Sign-in (D31)
+
+The browser pages use a passkey. Set `WEBAUTHN_RP_ID=montessori-gilt.vercel.app` and
+`WEBAUTHN_ORIGIN=https://montessori-gilt.vercel.app` in Vercel **before** merging: a
+production build without them refuses to sign anyone in. (Outside production they come
+from the request host.)
+
+- First time, or a new device, or a lost one: open `/setup`, enter `MCP_SECRET`, and
+  register a passkey. Keep a spare. `/settings/security` lists and removes passkeys.
+- Five wrong secrets in 15 minutes lock `/setup` until the window passes.
+- Passkeys are tied to the domain. After a move, repeat `/setup` on the new host.
+- Local dev: `localhost` works, with the same steps.
+
+## The tutor page (D32)
+
+Signed in, `/` lists your topics with a Continue button. Continue opens (or resumes) a
+session at `/session/<id>`. Every message is saved before the model sees it, and every
+reply when it completes, so a reload, a closed tab or another device shows the same
+conversation. A reply that fails shows Retry; retrying never records an answer twice.
+
+- An open session under 12 hours old is resumed; an older one is closed from its last
+  checkpoint and a new one starts.
+- The handover notes are checkpointed after graded answers and every 10 messages, so
+  "Stop for today" is optional.
+- The model sees the skill file, the start payload, a running summary and about the
+  last 20k tokens; the saved transcript is never trimmed.
+- The skill is copied into `src/generated/skill.ts` by `scripts/copy-skill.mjs` (run by
+  `npm run build`). The copy is committed; a test fails if it drifts from the skill file.
+- Expect about $1–3 an hour of API use. Needs `ANTHROPIC_API_KEY`.
 
 ## Connect Claude
 
@@ -55,6 +85,9 @@ npm install
 ```bash
 npx tsc --noEmit
 ```
+
+`npm run try` runs the built app end to end in a real browser, with a throwaway local Postgres and a scripted model
+(needs the Postgres server binaries and Chrome). Run it after any change to a page, a session route or sign-in.
 
 `npm run build` migrates the database first (`drizzle-kit migrate`), so deploys
 migrate Neon; preview builds on Vercel skip that. Use `npm run build:local` to build without it. After changing the

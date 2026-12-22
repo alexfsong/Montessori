@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "turns_one_streaming" ON "turns" USING btree ("session_id") WHERE "turns"."status" = 'streaming';

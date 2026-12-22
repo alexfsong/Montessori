@@ -293,3 +293,51 @@ A build also migrates the database, so two things keep unmerged work away from l
 data: `app/vercel.json` turns deployments off for every branch but `main`, and the build
 skips the migration on a preview. Migrations should only add, because the old version
 keeps serving while a new one builds.
+
+## D31. Passkey sign-in for the owner, set up with the connector secret
+*2026-12-22*
+
+The web app needs a real sign-in (issue #14). It is a passkey, using
+`@simplewebauthn`: no email provider, no password, no outside account.
+
+- Only the owner can get in. `/setup` asks for `MCP_SECRET` (in a POST body, never a
+  URL) and registers a passkey on the owner's existing row, so the signed-in page shows
+  the record the chat already uses. After five wrong tries in 15 minutes it refuses
+  every try for the rest of the window. `/setup` is also the way back after a lost
+  device.
+- Sign-in uses discoverable credentials and never creates one.
+- A login is a random token in a `__Host-` cookie; the database holds only its hash,
+  and it lasts 30 days. Mutating routes also require our own `Origin`. The proxy only
+  turns away requests with no cookie; pages and routes check the database.
+- The connector and `/api/retention` still check only the secret.
+- A passkey is bound to its domain. `WEBAUTHN_RP_ID` and `WEBAUTHN_ORIGIN` must be set
+  in production (`montessori-gilt.vercel.app`). If the app moves, the owner repeats
+  `/setup` on the new host. Nothing in the record changes.
+- Migration `0001` only adds tables.
+- `MCP_SECRET` is the master credential: it can add a passkey even when one exists.
+  Removing a passkey ends every login. The `/setup` throttle is check-then-act, so
+  a burst of parallel tries can slightly exceed five; the secret is 32+ characters, so
+  that is accepted.
+
+## D32. The web app's tutor: a saved conversation, one model, bounded context
+*2026-12-22*
+
+The owner won't redo learning, so the conversation lives on the server (issue #14).
+
+- One Claude call plays guide and observer, as the chat does, and reports each graded
+  answer through `recordCheck`, so levels, FSRS and misconceptions move by the same
+  rules. The skill file is the single source of teaching rules and is unchanged.
+- Each model message is a row in `turns` (migration `0002`, adds only). A typed message
+  is saved before the model runs; the same `client_id` again is the same message. A
+  reply in flight is `streaming`, and counts as failed after the function limit.
+- A graded answer is recorded once per typed message (`tool_runs`, keyed by turn, skill
+  and level), so Retry never records it twice.
+- Handover notes are checkpointed by a low-effort summariser call after graded answers
+  and every 10 messages, so leaving a session open loses nothing. "Stop for today" and
+  the 12-hour resume rule close a session from its latest checkpoint.
+- The model sees the summary plus about 20k tokens of recent turns, cut on a typed
+  message. The stored transcript is never trimmed.
+- Replies are not streamed token by token yet: the server saves the reply when it ends
+  and the page shows it. Simpler to retry and resume; switch to streaming later.
+- `recordCheck` and saving its `tool_runs` row are two writes: a crash between them
+  could record a check twice on retry. Accepted for one learner.

@@ -4,17 +4,20 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "([ \"$VERCEL_ENV\" = preview ] || drizzle-kit migrate) && next build",
+    "build": "node scripts/copy-skill.mjs && ([ \"$VERCEL_ENV\" = preview ] || drizzle-kit migrate) && next build",
     "start": "next start",
     "lint": "eslint",
-    "build:local": "next build",
-    "test": "tsx --test src/lib/*.test.ts"
+    "build:local": "node scripts/copy-skill.mjs && next build",
+    "test": "tsx --test src/lib/*.test.ts",
+    "try": "bash scripts/try/run.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
     "@modelcontextprotocol/server": "^2.4.0",
     "@neon/config": "^1.14.18",
     "@neon/env": "^2.1.21",
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.1",
     "@vercel/functions": "^3.12.2",
     "drizzle-orm": "^0.45.4",
     "mcp-handler": "^2.5.0",
@@ -34,6 +37,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "playwright-core": "^1.63.0",
     "tsx": "^4.23.15",
     "typescript": "^5"
   }

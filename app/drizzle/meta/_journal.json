@@ -8,6 +8,27 @@
       "when": 1796699727919,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797921126109,
+      "tag": "0001_signin",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797922599426,
+      "tag": "0002_conversations",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797923324844,
+      "tag": "0003_one_streaming_reply",
+      "breakpoints": true
     }
   ]
 }
