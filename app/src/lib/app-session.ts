@@ -4,7 +4,7 @@ import { db, schema } from "@/db";
 import { SKILL } from "@/generated/skill";
 import { logCall } from "./cost";
 import * as svc from "./service";
-import { addTurn, finishTurn, findToolRun, lastActivity, loadTurns, saveToolRun, setContextSummary } from "./turn-store";
+import { addTurn, claimToolRun, finishTurn, findToolRun, releaseToolRun, lastActivity, loadTurns, saveToolRun, setContextSummary } from "./turn-store";
 import { canResume, isTyped, effectiveStatus, replyState, type Turn } from "./transcript";
 import { tutorPrompt, type Ctx, type Notes, type Sink, type TutorService, type TutorStore } from "./tutor";
 
@@ -19,7 +19,9 @@ export const forUser = (userId: string): TutorStore => ({
   add: (sessionId, t) => addTurn(userId, sessionId, t),
   finish: finishTurn,
   toolRun: findToolRun,
+  claimToolRun,
   saveToolRun,
+  releaseToolRun,
 });
 
 export const dbService = (userId: string): TutorService => ({

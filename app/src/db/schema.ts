@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
   doublePrecision,
@@ -215,6 +216,8 @@ export const turns = pgTable(
   (t) => [
     uniqueIndex("turns_session_seq").on(t.sessionId, t.seq),
     uniqueIndex("turns_session_client").on(t.sessionId, t.clientId),
+    // One reply in flight per session: a second writer's insert conflicts instead of interleaving.
+    uniqueIndex("turns_one_streaming").on(t.sessionId).where(sql`${t.status} = 'streaming'`),
   ],
 );
 

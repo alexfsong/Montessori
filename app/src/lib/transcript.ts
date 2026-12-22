@@ -128,3 +128,11 @@ export function canResume(s: { endedAt: Date | null; lastActivity: Date }, now: 
 /** What a session row gets when notes are saved: a checkpoint leaves it open, ending closes it. */
 export const sessionPatch = (notes: string, end: boolean, now = new Date()) =>
   end ? { summary: notes, endedAt: now } : { summary: notes };
+
+/** Streaming assistant rows still inside the limit: a reply is being written. */
+export const inflight = (turns: Turn[], now: Date) =>
+  turns.some((t) => t.role === "assistant" && effectiveStatus(t, now) === "streaming");
+
+/** Streaming rows past the limit: to be marked failed so a new reply can start. */
+export const stale = (turns: Turn[], now: Date) =>
+  turns.filter((t) => t.status === "streaming" && effectiveStatus(t, now) === "failed");

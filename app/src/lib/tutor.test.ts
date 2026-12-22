@@ -18,7 +18,9 @@ function memStore(): TutorStore & { turns: Turn[]; runs: Map<string, Record<stri
     },
     async finish(_s, seq, content, status) { const r = turns.find((x) => x.seq === seq)!; r.content = content; r.status = status; },
     async toolRun(_s, key) { return runs.get(key) ?? null; },
+    async claimToolRun(_s, key) { if (runs.has(key)) return false; runs.set(key, { pending: true }); return true; },
     async saveToolRun(_s, key, result) { runs.set(key, result); },
+    async releaseToolRun(_s, key) { runs.delete(key); },
   };
 }
 const usage = { input_tokens: 10, output_tokens: 5 };
@@ -135,4 +137,38 @@ test("tutor: every model call is logged, summaries included", async () => {
   assert.deepEqual(logged, ["summariser"]);
   const bad = await summarise(ctx, store, script([say("not json")]), { async checkpoint() { throw new Error("no"); }, async setSummary() {} });
   assert.ok(!bad);
+});
+
+test("tutor: a reply already streaming blocks a second message's reply", async () => {
+  const { store, svc, ctx } = setup();
+  await store.add("sess", { role: "user", content: [{ type: "text", text: "one" }], clientId: "m1" });
+  await store.add("sess", { role: "assistant", content: [], status: "streaming" });
+  const client = script([say("x")]);
+  const r = await receive(ctx, store, svc, client, "m2", "two"); // second tab, new client id
+  assert.ok(!r.ok);
+  assert.equal(client.calls.length, 0);
+});
+
+test("tutor: a crash between recordCheck and saving the run does not record the check again on retry", async () => {
+  const { store, svc, ctx, recorded } = setup();
+  const crashing: TutorStore = { ...store, async saveToolRun() { throw new Error("function timed out"); } };
+  await receive(ctx, crashing, svc, script([check("t1"), say("ok")]), "m1", "answer").catch(() => {});
+  assert.equal(recorded.length, 1);
+  assert.ok(!(await receive(ctx, store, svc, script([check("t2"), say("fine")]), "m1", "answer")).error);
+  assert.equal(recorded.length, 1);
+});
+
+test("tutor: two different questions on one skill in one message are both recorded", async () => {
+  const { store, svc, ctx, recorded } = setup();
+  const two: ModelReply = {
+    content: [
+      { type: "tool_use", id: "a", name: "record_check", input: { skill: "s1", probes_level: 2, question: "Q1", answer: "A1" } },
+      { type: "tool_use", id: "b", name: "record_check", input: { skill: "s1", probes_level: 2, question: "Q2", answer: "A2" } },
+    ],
+    stop_reason: "tool_use", model: "m", usage,
+  };
+  const r = await receive(ctx, store, svc, script([two, say("ok")]), "m1", "A1 and A2");
+  assert.ok(r.ok);
+  assert.equal(recorded.length, 2);
+  assert.equal(r.checks, 2);
 });

@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { buildCtx, dbService, dbSink, forUser } from "@/lib/app-session";
+import { OPEN_ID, buildCtx, dbService, dbSink, forUser } from "@/lib/app-session";
 import { anthropicClient } from "@/lib/anthropic-client";
 import { requireOwnerApi } from "@/lib/session";
 import { receive, summarise, summaryDue } from "@/lib/tutor";
@@ -17,7 +17,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (s.endedAt) return Response.json({ error: "This session has ended." }, { status: 409 });
   const body = (await req.json().catch(() => ({}))) as { clientId?: unknown; message?: unknown };
   const { clientId, message } = body;
-  if (typeof clientId !== "string" || !clientId || clientId.length > 100 || typeof message !== "string" || !message.trim() || message.length > 20_000)
+  if (typeof clientId !== "string" || !clientId || clientId === OPEN_ID || clientId.length > 100 || typeof message !== "string" || !message.trim() || message.length > 20_000)
     return Response.json({ error: "A message and a clientId are required." }, { status: 400 });
 
   const ctx = buildCtx(uid, s);

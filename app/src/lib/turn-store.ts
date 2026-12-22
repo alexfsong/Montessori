@@ -43,8 +43,17 @@ export async function findToolRun(sessionId: string, key: string): Promise<Recor
   return r?.result ?? null;
 }
 
+export async function claimToolRun(sessionId: string, key: string): Promise<boolean> {
+  const rows = await db.insert(toolRuns).values({ sessionId, key, result: { pending: true } }).onConflictDoNothing().returning();
+  return rows.length > 0;
+}
+
 export async function saveToolRun(sessionId: string, key: string, result: Record<string, unknown>) {
-  await db.insert(toolRuns).values({ sessionId, key, result }).onConflictDoNothing();
+  await db.update(toolRuns).set({ result }).where(and(eq(toolRuns.sessionId, sessionId), eq(toolRuns.key, key)));
+}
+
+export async function releaseToolRun(sessionId: string, key: string) {
+  await db.delete(toolRuns).where(and(eq(toolRuns.sessionId, sessionId), eq(toolRuns.key, key)));
 }
 
 export async function ownedSession(userId: string, sessionId: string) {

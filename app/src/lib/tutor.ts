@@ -1,6 +1,7 @@
 // The tutor in the web app (D32): one model plays guide and observer, as the chat does, and reports each
 // graded answer through the same functions the MCP tools use. The model client and store are injected.
-import { MAX_TOOL_ROUNDS, contextWindow, lastTyped, needsFold, plainText, replyState, type Block, type Turn, type Window } from "./transcript";
+import { createHash } from "node:crypto";
+import { inflight, stale, MAX_TOOL_ROUNDS, contextWindow, lastTyped, needsFold, plainText, replyState, type Block, type Turn, type Window } from "./transcript";
 
 export const MODEL = "claude-opus-5-5";
 
@@ -25,7 +26,10 @@ export interface TutorStore {
   add(sessionId: string, t: { role: Turn["role"]; content: Block[]; status?: Turn["status"]; clientId?: string | null }): Promise<Turn | null>;
   finish(sessionId: string, seq: number, content: Block[], status: Turn["status"]): Promise<void>;
   toolRun(sessionId: string, key: string): Promise<Record<string, unknown> | null>;
+  /** Takes the key before the tool runs; false if it is already taken. */
+  claimToolRun(sessionId: string, key: string): Promise<boolean>;
   saveToolRun(sessionId: string, key: string, result: Record<string, unknown>): Promise<void>;
+  releaseToolRun(sessionId: string, key: string): Promise<void>;
 }
 export interface TutorService {
   recordCheck(args: Record<string, unknown>): Promise<Record<string, unknown>>;
@@ -60,18 +64,23 @@ const text = (t: string): Block => ({ type: "text", text: t });
 async function runTool(use: Block, ctx: Ctx, store: TutorStore, svc: TutorService, typedSeq: number): Promise<Block> {
   const input = (use.input ?? {}) as Record<string, unknown>;
   const done = (result: Record<string, unknown>): Block => ({ type: "tool_result", tool_use_id: use.id, content: JSON.stringify(result) });
+  const h = (v: unknown) => createHash("sha256").update(String(v ?? "")).digest("hex").slice(0, 12);
   let key: string;
-  if (use.name === "record_check") key = `${typedSeq}:check:${String(input.skill)}:${String(input.probes_level)}`;
+  if (use.name === "record_check") key = `${typedSeq}:check:${String(input.skill)}:${String(input.probes_level)}:${h(input.question)}:${h(input.answer)}`;
   else if (use.name === "end_session") key = `${typedSeq}:end`;
   else return done({ error: `Unknown tool ${String(use.name)}.` });
 
+  // The key is taken before the tool runs, so a crash in between can lose a check but never records one twice.
+  const already = { recorded: true, directive: "That answer was already recorded. Carry on with the focus skill." };
   const seen = await store.toolRun(ctx.sessionId, key);
-  if (seen) return done(seen);
+  if (seen) return done(seen.pending ? already : seen);
+  if (!(await store.claimToolRun(ctx.sessionId, key))) return done(already);
   const result =
     use.name === "record_check"
       ? await svc.recordCheck({ ...input, session_id: ctx.sessionId })
       : await svc.endSession({ ...(input as { handover_notes: string }), session_id: ctx.sessionId });
-  if (!("error" in result)) await store.saveToolRun(ctx.sessionId, key, result);
+  if ("error" in result) await store.releaseToolRun(ctx.sessionId, key);
+  else await store.saveToolRun(ctx.sessionId, key, result);
   return done(result);
 }
 
@@ -85,6 +94,8 @@ export async function runReply(ctx: Ctx, store: TutorStore, svc: TutorService, c
     const turns = await store.load(ctx.sessionId);
     const typed = lastTyped(turns);
     if (!typed) return { ok: false, checks, error: "No message to answer." };
+    for (const t of stale(turns, now())) await store.finish(ctx.sessionId, t.seq, t.content, "failed");
+    if (inflight(turns, now())) return { ok: false, checks, error: "A reply is already being written." };
     const w = contextWindow(turns, ctx.summarisedThrough, now());
     const row = await store.add(ctx.sessionId, { role: "assistant", content: [], status: "streaming" });
     if (!row) return { ok: false, checks, error: "Another reply is in progress." };
@@ -114,10 +125,11 @@ export async function runReply(ctx: Ctx, store: TutorStore, svc: TutorService, c
     const results: Block[] = [];
     for (const u of uses) {
       const r = await runTool(u, ctx, store, svc, typed.seq);
-      if (u.name === "record_check" && !String(r.content).includes('"error"')) checks++;
+      if (u.name === "record_check" && !("error" in (JSON.parse(String(r.content)) as object)) && !String(r.content).includes("already recorded")) checks++;
       results.push(r);
     }
-    await store.add(ctx.sessionId, { role: "user", content: results });
+    if (!(await store.add(ctx.sessionId, { role: "user", content: results })))
+      return { ok: false, checks, error: "Could not save the tool result." };
   }
   return { ok: false, checks, error: "Too many tool rounds." };
 }
