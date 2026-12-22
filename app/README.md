@@ -13,6 +13,7 @@ Live: https://montessori-gilt.vercel.app
 | `src/app/api/mcp/[secret]/route.ts` | The MCP tools: `my_topics`, `start_session`, `record_check`, `end_session`, `create_topic`, `add_skills`, `import_topic`, `forget_topic` |
 | `src/lib/service.ts` | What each tool does, and the directive it returns |
 | `src/lib/rules.ts` | Level rule, FSRS reviews (ts-fsrs), misconception status, menu bars |
+| `src/lib/retention.ts` | Delayed re-test report (D29), read at `/api/retention/<MCP_SECRET>`; `npm test` runs its tests |
 | `src/lib/grader.ts` | The observer: re-grades a check on the API key when `REGRADE=on` |
 | `src/lib/cost.ts` | Model-call costs and the hourly spending notice |
 | `src/db/schema.ts` | Tables; migrations in `drizzle/` |

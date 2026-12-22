@@ -261,3 +261,24 @@ exist), and opening each skill with the goal (the tutor already gets it at sessi
 
 On trial: the owner compares it with the previous skill in their own sessions. If it asks
 less, explains more or feels pedantic, revert both lines.
+
+## D29. "Held": delayed re-tests, read by the owner only
+*2026-12-22*
+
+Answers whether learning sticks (roadmap goal 3) without a schema change or anything the
+tutor reads.
+
+- **Reached.** A subskill has "reached target" the first time replaying its checks
+  through the level rule (D27) gives its target level.
+- **Re-test.** A review check (`is_review`) on that subskill. The 1-week re-test is the
+  first review 7–29 days after reaching target; the 1-month re-test is the first review
+  30 or more days after. Only the first in each window counts, so a lucky second try
+  can't rescue a miss.
+- **Held.** That check was `right` and not prompted. `partial`, `wrong` or hinted is not
+  held. A window that has opened with no review in it is "due, not re-tested"; before it
+  opens, it isn't counted.
+- **Where.** `GET /api/retention/<MCP_SECRET>` returns plain text per topic: how many
+  are at target, and for each window how many are due, re-tested and held. It is a
+  plain route, not an MCP tool, so the tutor's tools, directives and results are
+  unchanged. Reviews are still scheduled by FSRS as before; this only reads them, so a
+  window with no review means FSRS hasn't asked yet, not that the learner skipped it.
