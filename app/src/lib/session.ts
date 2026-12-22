@@ -3,7 +3,9 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { COOKIE, relyingParty, sameOrigin, userForToken } from "./auth";
 import { dbStore } from "./auth-store";
+import { guardOwner, guardSession } from "./route-guard";
 import { ownerId } from "./service";
+import { ownedSession } from "./turn-store";
 
 export async function currentOwner(): Promise<string | null> {
   const token = (await cookies()).get(COOKIE)?.value;
@@ -20,13 +22,12 @@ export async function requireOwnerPage(): Promise<string> {
 
 /** For route handlers: the owner's id, or a Response to return. Mutating calls also need our own Origin. */
 export async function requireOwnerApi(req: Request, mutating = true): Promise<string | Response> {
-  if (mutating) {
-    let ok = false;
-    try { ok = sameOrigin(req.headers.get("origin"), relyingParty(process.env, req.url).origin); } catch { ok = false; }
-    if (!ok) return new Response("Forbidden", { status: 403 });
-  }
-  const uid = await currentOwner();
-  return uid ?? new Response("Unauthorized", { status: 401 });
+  return guardOwner(req, mutating, { owner: currentOwner, env: process.env });
+}
+
+/** For routes under /api/sessions/[id]: the owner and their session, or a Response (403, 401 or 404). */
+export async function requireOwnedSession(req: Request, id: string, mutating = true) {
+  return guardSession(req, id, mutating, { owner: currentOwner, session: ownedSession, env: process.env });
 }
 
 export async function originOk(req: Request): Promise<Relying | Response> {
