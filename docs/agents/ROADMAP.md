@@ -35,7 +35,7 @@ In order. Each one exists because a goal needs it.
 - [x] **The record lives on a server** (D27): levels, reviews, misconceptions and spending, with the chat as one way in.
 - [ ] **Checks agents can trust.** `scripts/verify` runs the type check, lint and tests of the level, review and
   misconception rules. Nothing else can be built safely without it.
-- [ ] **Research: what works for this material and this person** (goals 1, 2, 4). `docs/research.md` covers
+- [x] **Research: what works for this material and this person** (goals 1, 2, 4). `docs/research.md` covers
   method by kind of knowledge. It doesn't yet cover what makes learning enjoyable, what builds "I can learn this",
   or which differences between people matter (prior knowledge does; "learning styles" doesn't hold up). Done when
   each question has sources, a verdict and the design changes it implies, and the owner has reviewed them.
