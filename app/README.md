@@ -57,7 +57,16 @@ npx tsc --noEmit
 ```
 
 `npm run build` migrates the database first (`drizzle-kit migrate`), so deploys
-migrate Neon. Use `npm run build:local` to build without it. After changing the
+migrate Neon; preview builds on Vercel skip that. Use `npm run build:local` to build without it. After changing the
 schema, run `npx drizzle-kit generate` and commit the new migration.
 
-Deploy from this folder with `vercel deploy --prod`.
+## Deploy
+
+Merging to `main` deploys, once the repo is connected in Vercel (Settings → Git, with
+Root Directory `app`). `vercel.json` turns deployments off for every other branch, so
+unmerged work never reaches the live site or its database. A failed build leaves the
+last good deployment live. A new environment variable needs a new deployment: Vercel →
+Deployments → the latest one → Redeploy.
+
+By hand, from the repo root (not this folder, once Root Directory is `app`):
+`vercel deploy --prod`.

@@ -282,3 +282,14 @@ tutor reads.
   plain route, not an MCP tool, so the tutor's tools, directives and results are
   unchanged. Reviews are still scheduled by FSRS as before; this only reads them, so a
   window with no review means FSRS hasn't asked yet, not that the learner skipped it.
+
+## D30. Merging to main deploys; nothing else does
+*2026-12-22*
+
+Until now production was deployed by hand, so merged work wasn't live. The repo gets
+connected to Vercel, and a merge to `main` deploys. The owner's merge is the approval.
+
+A build also migrates the database, so two things keep unmerged work away from learner
+data: `app/vercel.json` turns deployments off for every branch but `main`, and the build
+skips the migration on a preview. Migrations should only add, because the old version
+keeps serving while a new one builds.

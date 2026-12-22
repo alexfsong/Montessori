@@ -8,6 +8,7 @@ Agents and humans update this at the end of every session. Keep it short and cur
 - Tutor skill: two small edits from the research are on trial in the owner's own sessions (D28, 2026-12-22). claude.ai only gets them when the skill folder is uploaded again.
 - `cd app && npm test` (tsx + node:test) covers the level, review and misconception rules (#9) and the re-test report (#13); `scripts/verify` runs it.
 - Delayed re-test report (D29) at `/api/retention/<MCP_SECRET>`; live after the next deployment.
+- Merging to `main` deploys (D30) once the owner connects the repo in Vercel. Until then the live site is the 2026-12-08 version.
 
 ## Next up
 - See the issues labeled `agent:ready`, and `docs/agents/ROADMAP.md`.
@@ -16,3 +17,4 @@ Agents and humans update this at the end of every session. Keep it short and cur
 ## Gotchas
 - (things that cost someone time, so they don't cost the next session time)
 - `applyLevel` has no notion of turns or the "within 3 turns of being told" window; the caller passes `prompted`. Different-turns is not enforced in `rules.ts`.
+- `scripts/verify` doesn't run `next build`, and type check, lint and tests can all pass on code that doesn't build (#13 did: `export const dynamic` is rejected with `cacheComponents`). Run `npm run build:local` in `app/` after changing routes; it needs any `DATABASE_URL`, even a fake one.
