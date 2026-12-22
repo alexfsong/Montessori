@@ -241,3 +241,23 @@ size of upstream: teaching, plus which tool to call when.
 - The connector is a secret address until invitations need real sign-in.
 - The three topics were imported from the artifact database; the progress page and its
   database are left as they are for now.
+
+## D28. Two edits from the research, on trial; three left out
+*2026-12-22*
+
+[research-person.md](research-person.md) suggested five changes to the skill's text. The
+owner's concern was that more instructions would mean less questioning, so only the two
+that protect or add questioning go in, as additions to lines that were already there:
+
+- When a level goes up, say in one line what the learner can now do. Real, specific
+  success is what builds "I can learn this".
+- Refines D7: at levels 0–1, skip the worked example when the learner has already used
+  the idea correctly unprompted. Prior knowledge is the strongest reason to change method.
+
+Left out: easing off on frustration (the server already says to explain after two misses
+in a row, and to offer a break or an easier angle after several), offering small choices
+(spends a turn on something other than the topic; "harder", "easier" and "just tell me"
+exist), and opening each skill with the goal (the tutor already gets it at session start).
+
+On trial: the owner compares it with the previous skill in their own sessions. If it asks
+less, explains more or feels pedantic, revert both lines.

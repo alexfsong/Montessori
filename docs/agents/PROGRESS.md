@@ -4,11 +4,12 @@ Agents and humans update this at the end of every session. Keep it short and cur
 
 ## Now
 - Roadmap written with the owner (2026-12-17): north star, six goals, milestones in order. First milestone: checks agents can trust (`scripts/verify`).
-- #8 research write-up in `docs/research-person.md`, awaiting owner review (2026-12-17).
+- Research on method for the material and the person is merged (`docs/research-person.md`); its design changes were reviewed with the owner (D28).
+- Tutor skill: two small edits from the research are on trial in the owner's own sessions (D28, 2026-12-22). claude.ai only gets them when the skill folder is uploaded again.
 
 ## Next up
 - See the issues labeled `agent:ready`, and `docs/agents/ROADMAP.md`.
-- Owner reads `docs/research-person.md`, picks design changes to adopt (each gets a D-entry).
+- Owner's verdict on the two skill edits (D28): keep or revert.
 
 ## Gotchas
 - (things that cost someone time, so they don't cost the next session time)
