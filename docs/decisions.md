@@ -318,3 +318,26 @@ The web app needs a real sign-in (issue #14). It is a passkey, using
   Removing a passkey ends every login. The `/setup` throttle is check-then-act, so
   a burst of parallel tries can slightly exceed five; the secret is 32+ characters, so
   that is accepted.
+
+## D32. The web app's tutor: a saved conversation, one model, bounded context
+*2026-12-22*
+
+The owner won't redo learning, so the conversation lives on the server (issue #14).
+
+- One Claude call plays guide and observer, as the chat does, and reports each graded
+  answer through `recordCheck`, so levels, FSRS and misconceptions move by the same
+  rules. The skill file is the single source of teaching rules and is unchanged.
+- Each model message is a row in `turns` (migration `0002`, adds only). A typed message
+  is saved before the model runs; the same `client_id` again is the same message. A
+  reply in flight is `streaming`, and counts as failed after the function limit.
+- A graded answer is recorded once per typed message (`tool_runs`, keyed by turn, skill
+  and level), so Retry never records it twice.
+- Handover notes are checkpointed by a low-effort summariser call after graded answers
+  and every 10 messages, so leaving a session open loses nothing. "Stop for today" and
+  the 12-hour resume rule close a session from its latest checkpoint.
+- The model sees the summary plus about 20k tokens of recent turns, cut on a typed
+  message. The stored transcript is never trimmed.
+- Replies are not streamed token by token yet: the server saves the reply when it ends
+  and the page shows it. Simpler to retry and resume; switch to streaming later.
+- `recordCheck` and saving its `tool_runs` row are two writes: a crash between them
+  could record a check twice on retry. Accepted for one learner.

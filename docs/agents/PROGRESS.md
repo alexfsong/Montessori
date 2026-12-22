@@ -12,6 +12,8 @@ Agents and humans update this at the end of every session. Keep it short and cur
 
 - Passkey sign-in (D31, issue #14 slice 1) is in a PR. Needs `WEBAUTHN_RP_ID` and `WEBAUTHN_ORIGIN` in Vercel before merging. Slice 2 (tutor page, saved conversation) is specced on #14 and still needs its own issue.
 
+- Web app (#14, branch `claude/milestone-14-web-app`): sign-in, saved conversations and the tutor page are built, PR pending owner's try-out. Needs `WEBAUTHN_*` and `ANTHROPIC_API_KEY` in Vercel before merge (D31, D32).
+
 ## Next up
 - See the issues labeled `agent:ready`, and `docs/agents/ROADMAP.md`.
 - Owner's verdict on the two skill edits (D28): keep or revert.

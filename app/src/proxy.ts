@@ -7,4 +7,4 @@ export function proxy(req: NextRequest) {
   return NextResponse.redirect(new URL("/signin", req.url));
 }
 
-export const config = { matcher: ["/", "/settings/:path*"] };
+export const config = { matcher: ["/", "/settings/:path*", "/session/:path*"] };
