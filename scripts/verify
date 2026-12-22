@@ -11,6 +11,8 @@ echo "== app: lint"
 (cd app && npx --no-install eslint)
 echo "== app: tests"
 (cd app && npm run --if-present test)
+echo "== app: build"  # a merge to main deploys; the fake address means this can never reach a real database
+(cd app && NEXT_TELEMETRY_DISABLED=1 DATABASE_URL=postgres://none:none@127.0.0.1:1/none npm run build:local)
 echo "== secret scan"
 python3 scripts/agent/secret-scan
 python3 scripts/agent/agentkit.py stamp >/dev/null 2>&1 || true
