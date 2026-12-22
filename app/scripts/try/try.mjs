@@ -47,8 +47,9 @@ let bad = 0; const ok = (name, pass, info = "") => { if (!pass) bad++; console.l
   await p.waitForSelector("text=DIAGNOSTIC"); ok("New topic: the tutor asks what you know", (await p.innerText("main")).includes("to debug my cluster")); const nid = last();
   await p.click("text=Stop for today"); await p.waitForSelector("text=New topic: “Kubernetes networking"); ok("left halfway: it waits in the list, and the form is closed again", !(await p.locator("textarea:visible").count())); await p.screenshot({ path: OUT + "/unfinished.png" });
   await p.click("li:has-text('New topic:') button:has-text('Continue')"); await p.waitForSelector("text=DIAGNOSTIC"); ok("Continue goes back to the same conversation", last() === nid);
-  await ctl({ failNext: 1 }); await send("I set up one cluster"); await p.waitForSelector("button:has-text('Retry')");
-  one(`delete from turns where session_id='${nid}' and seq > 3`); // as if the server died right after creating the topic
+  await send("I set up one cluster"); await p.waitForSelector("text=PLAN:"); ok("the scope is shown before any topic exists", one("select count(*) from subjects where slug='kubernetes-networking'") === "0");
+  await ctl({ failNext: 1 }); await send("Narrower: leave out ingress"); await p.waitForSelector("button:has-text('Retry')");
+  one(`delete from turns where session_id='${nid}' and seq > 5`); // as if the server died right after creating the topic
   await p.reload(); await p.waitForSelector("text=Next question"); ok("created once, though the model asked twice", one("select count(*) from subjects where slug='kubernetes-networking'") === "1", one("select count(*) from subjects") + " topics");
   ok("the session now belongs to the topic", one(`select b.slug from sessions s join subjects b on b.id=s.subject_id where s.id='${nid}'`) === "kubernetes-networking", one("select key||':'||level from skill_state t join skills k on k.id=t.skill_id join subjects b on b.id=k.subject_id where b.slug='kubernetes-networking' order by key").replace("\n", " "));
   const n0 = one("select count(*) from checks"); const q0 = await p.locator("p:has-text('Next question')").count(); await send("Every pod has its own IP"); await p.locator("p:has-text('Next question')").nth(q0).waitFor();

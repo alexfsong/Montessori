@@ -62,6 +62,7 @@ test("new topic: the prompt has the skill, says there is no topic yet, and drops
   const all = tutorPrompt("---\nname: x\n---\n# Tutor\nAsk ONE question at a time.", null, "").map((x) => x.text).join("\n");
   assert.match(all, /Ask ONE question at a time/);
   assert.match(all, /There is no topic yet/);
+  assert.match(all, /before create_topic, agree the scope/);
   assert.doesNotMatch(all, /start_session result/);
 });
 

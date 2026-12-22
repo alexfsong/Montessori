@@ -18,6 +18,7 @@ http.createServer((q, s) => {
     else if (sys.includes("There is no topic yet")) {
       const typed = r.messages.filter((m) => m.role === "user" && m.content.some((x) => x.type === "text")).length;
       if (typed === 1) content = [{ type: "text", text: "DIAGNOSTIC: what have you tried so far?" }];
+      else if (typed === 2) content = [{ type: "text", text: "PLAN: pod IPs, DNS, ingress. Narrower, wider, or good to go?" }];
       else { stop = "tool_use"; content = [{ type: "tool_use", id: `toolu_${Date.now()}`, name: "create_topic", input: { title: "Kubernetes networking", goal: "debug my own cluster", skills: [{ key: "s1", name: "Pod IPs", level: 1 }, { key: "s2", name: "DNS", needs: ["s1"] }] } }]; }
     }
     else if (t.includes("just opened")) content = [{ type: "text", text: "OPENING: what is a pod, in your own words?" }];

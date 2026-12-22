@@ -43,7 +43,7 @@ const TOOLS = [
   },
 ];
 
-const CREATE = { name: "create_topic", description: `${CREATE_TOPIC} Also starts the session on it.`, input_schema: z.toJSONSchema(topicInput) };
+const CREATE = { name: "create_topic", description: `${CREATE_TOPIC} Only after the learner has agreed to the scope. Also starts the session on it.`, input_schema: z.toJSONSchema(topicInput) };
 
 let sdk: Anthropic | null = null;
 

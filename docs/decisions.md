@@ -351,6 +351,10 @@ questions and only then calls `create_topic`. The web app now does the same.
 - New topic asks what they want to learn and opens a session with no topic
   (`sessions.subject_id` may be null, migration `0004`). The tutor follows the skill's
   "Starting a new topic" section, which is unchanged.
+- One step is added in the app's own instructions, not the skill: after the diagnostic
+  the tutor shows what it would cover and what it would leave for later, and the learner
+  narrows or widens it before `create_topic`. The app can't change a topic's skills
+  afterwards. This is an instruction to the model; the server can't check agreement.
 - Only these sessions are offered `create_topic`. It also starts the session, and it
   gives the topic to the session in the same transaction that creates it, so a retry
   after a crash finds the topic instead of making a second one.
