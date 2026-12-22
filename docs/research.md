@@ -4,6 +4,8 @@ What learning science says about each part of the tutor. Jane Street's skill cit
 none of this; the links are to sources checked on 2026-12-06, and the rest are
 well-known papers cited from memory.
 
+Person-level questions (enjoyment, self-efficacy, individual differences, how to tell, how to test) are in [research-person.md](research-person.md).
+
 ## Summary
 
 | Part | Evidence | Verdict |
@@ -26,6 +28,7 @@ well-known papers cited from memory.
 | "4–10 subskills", "0–5" | No direct evidence; fits working-memory limits (Cowan 2001) and is easy to read at a glance | Convention |
 | Teach it to be level 5 | Learning by teaching (Fiorella & Mayer 2013); teachable agents (Biswas et al.) | Supported. We use a real person (D8) |
 | Devil's advocate on right answers | Weak direct evidence; confident errors are the easiest to correct (hypercorrection, Butterfield & Metcalfe 2001) | Plausible |
+| Enjoyment, self-efficacy, individual differences | See [research-person.md](research-person.md) | Learning styles don't hold up; adapt on prior knowledge |
 
 ## Method follows the kind of knowledge
 
