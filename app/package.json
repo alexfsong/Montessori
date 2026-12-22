@@ -4,10 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "([ \"$VERCEL_ENV\" = preview ] || drizzle-kit migrate) && next build",
+    "build": "node scripts/copy-skill.mjs && ([ \"$VERCEL_ENV\" = preview ] || drizzle-kit migrate) && next build",
     "start": "next start",
     "lint": "eslint",
-    "build:local": "next build",
+    "build:local": "node scripts/copy-skill.mjs && next build",
     "test": "tsx --test src/lib/*.test.ts"
   },
   "dependencies": {
