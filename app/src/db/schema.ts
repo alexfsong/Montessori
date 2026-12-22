@@ -112,7 +112,8 @@ export const misconceptions = pgTable("misconceptions", {
 export const sessions = pgTable("sessions", {
   id: id(),
   userId: userId(),
-  subjectId: uuid("subject_id").notNull().references(() => subjects.id, { onDelete: "cascade" }),
+  // null while a new topic is being worked out in the web app: the conversation comes before the topic (D33)
+  subjectId: uuid("subject_id").references(() => subjects.id, { onDelete: "cascade" }),
   via: text("via").notNull().default("chat"), // chat | app
   agenda: jsonb("agenda").$type<Record<string, unknown>>().notNull().default({}),
   summary: text("summary").notNull().default(""),

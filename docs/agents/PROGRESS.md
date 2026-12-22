@@ -8,12 +8,10 @@ Agents and humans update this at the end of every session. Keep it short and cur
 - Tutor skill: two small edits from the research are on trial in the owner's own sessions (D28, 2026-12-22). claude.ai only gets them when the skill folder is uploaded again.
 - `cd app && npm test` (tsx + node:test) covers the level, review and misconception rules (#9) and the re-test report (#13); `scripts/verify` runs it.
 - Delayed re-test report (D29) at `/api/retention/<MCP_SECRET>`; live after the next deployment.
-- Merging to `main` deploys (D30) once the owner connects the repo in Vercel. Until then the live site is the 2026-12-08 version.
-
-- Passkey sign-in (D31, issue #14 slice 1) is in a PR. Needs `WEBAUTHN_RP_ID` and `WEBAUTHN_ORIGIN` in Vercel before merging. Slice 2 (tutor page, saved conversation) is specced on #14 and still needs its own issue.
-
-- Web app (#14, branch `claude/milestone-14-web-app`): sign-in, saved conversations and the tutor page are built, PR pending owner's try-out. Needs `WEBAUTHN_*` and `ANTHROPIC_API_KEY` in Vercel before merge (D31, D32).
-  Session routes share `route-guard.ts` (tested); route-level DB flow still needs the owner's try-out.
+- Merging to `main` deploys (D30): Vercel is connected (root `app`, production branch `main`) and runs migrations in the build.
+- Web app (#14, D31, D32) is live at montessori-gilt.vercel.app: passkey sign-in, saved conversations, the tutor page. The owner is trying it on a phone.
+- New topic button (D33): the web app can start topics, not only continue them. Tried with a scripted model only; whether the real tutor runs a good diagnostic there is for the owner to judge.
+- Known, not fixed: dark mode has fixed light colors in `chat.tsx` (the learner's bubbles, the typing area).
 
 ## Next up
 - See the issues labeled `agent:ready`, and `docs/agents/ROADMAP.md`.

@@ -1,5 +1,7 @@
 // The real model client behind tutor.ts: the guide and the summariser, on the owner's ANTHROPIC_API_KEY.
 import Anthropic from "@anthropic-ai/sdk";
+import { z } from "zod";
+import { CREATE_TOPIC, topicInput } from "./topic-input";
 import { MODEL, type ModelClient, type ModelReply, type ModelRequest } from "./tutor";
 
 const TOOLS = [
@@ -41,6 +43,8 @@ const TOOLS = [
   },
 ];
 
+const CREATE = { name: "create_topic", description: `${CREATE_TOPIC} Also starts the session on it.`, input_schema: z.toJSONSchema(topicInput) };
+
 let sdk: Anthropic | null = null;
 
 export const anthropicClient: ModelClient = {
@@ -54,7 +58,7 @@ export const anthropicClient: ModelClient = {
       system: req.system.map((s) => ({ type: "text" as const, text: s.text, ...(s.cache ? { cache_control: { type: "ephemeral" as const } } : {}) })),
       output_config: { effort: req.role === "summariser" ? "low" : "medium" },
       messages: req.messages as never,
-      ...(req.tools ? { tools: TOOLS as never, ...(req.noTools ? { tool_choice: { type: "none" as const } } : {}) } : {}),
+      ...(req.tools ? { tools: (req.intake ? [CREATE, ...TOOLS] : TOOLS) as never, ...(req.noTools ? { tool_choice: { type: "none" as const } } : {}) } : {}),
     });
     return { content: r.content as never, stop_reason: r.stop_reason, model: r.model, usage: r.usage };
   },

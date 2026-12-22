@@ -341,3 +341,22 @@ The owner won't redo learning, so the conversation lives on the server (issue #1
   and the page shows it. Simpler to retry and resume; switch to streaming later.
 - `recordCheck` and saving its `tool_runs` row are two writes: a crash between them
   could record a check twice on retry. Accepted for one learner.
+
+## D33. Starting a new topic in the web app: the conversation comes before the topic
+*2026-12-22*
+
+The owner asked for a button to pick a new topic. In the chat, the tutor asks a few
+questions and only then calls `create_topic`. The web app now does the same.
+
+- New topic asks what they want to learn and opens a session with no topic
+  (`sessions.subject_id` may be null, migration `0004`). The tutor follows the skill's
+  "Starting a new topic" section, which is unchanged.
+- Only these sessions are offered `create_topic`. It also starts the session, and it
+  gives the topic to the session in the same transaction that creates it, so a retry
+  after a crash finds the topic instead of making a second one.
+- Leaving before the topic exists loses nothing: it waits at the top of the list with
+  Continue and Remove. Remove only closes the session.
+- The chat and the web app share one definition of a topic (`topic-input.ts`).
+- `create_topic` now refuses only the same name. Before, it also refused a name that
+  contained another topic's, so "Kubernetes networking" couldn't sit beside
+  "Kubernetes". This changes the chat connector too.

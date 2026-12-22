@@ -94,7 +94,7 @@ export function plainText(turns: Turn[]): string {
   return turns
     .map((t) => {
       const text = t.content
-        .map((b) => (b.type === "text" ? String(b.text) : b.type === "tool_use" ? `[recorded a check]` : ""))
+        .map((b) => (b.type === "text" ? String(b.text) : b.type === "tool_use" ? b.name === "create_topic" ? `[created the topic]` : `[recorded a check]` : ""))
         .filter(Boolean)
         .join(" ");
       return text ? `${t.role === "user" ? "Learner" : "Tutor"}: ${text}` : "";

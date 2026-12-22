@@ -8,13 +8,18 @@ http.createServer((q, s) => {
     const r = JSON.parse(b); const sys = r.system.map((x) => x.text).join("\n");
     const last = r.messages.at(-1); const blocks = typeof last.content === "string" ? [{ type: "text", text: last.content }] : last.content;
     const kind = sys.includes("You keep a tutoring session's notes") ? "summariser" : blocks.some((x) => x.type === "tool_result") ? "after-tool" : "guide";
-    calls.push({ kind, sys, messages: r.messages, tool_choice: r.tool_choice });
+    calls.push({ kind, sys, messages: r.messages, tool_choice: r.tool_choice, tools: (r.tools ?? []).map((x) => x.name) });
     await new Promise((f) => setTimeout(f, delay));
     if (kind === "after-tool" && failNext > 0) { failNext--; s.writeHead(400, { "content-type": "application/json" }); s.end('{"type":"error","error":{"type":"invalid_request_error","message":"fake failure"}}'); return; }
     const t = blocks.filter((x) => x.type === "text").map((x) => x.text).join(" ");
     let content, stop = "end_turn";
     if (kind === "summariser") content = [{ type: "text", text: JSON.stringify({ context_summary: "Covered pods.", handover_notes: "HANDOVER-MARK pick up at services", skill_notes: { s1: "SKILLNOTE-MARK solid" }, focus: "s2" }) }];
     else if (kind === "after-tool") content = [{ type: "text", text: `Good. Next question ${++n}: how does a service find its pods?` }];
+    else if (sys.includes("There is no topic yet")) {
+      const typed = r.messages.filter((m) => m.role === "user" && m.content.some((x) => x.type === "text")).length;
+      if (typed === 1) content = [{ type: "text", text: "DIAGNOSTIC: what have you tried so far?" }];
+      else { stop = "tool_use"; content = [{ type: "tool_use", id: `toolu_${Date.now()}`, name: "create_topic", input: { title: "Kubernetes networking", goal: "debug my own cluster", skills: [{ key: "s1", name: "Pod IPs", level: 1 }, { key: "s2", name: "DNS", needs: ["s1"] }] } }]; }
+    }
     else if (t.includes("just opened")) content = [{ type: "text", text: "OPENING: what is a pod, in your own words?" }];
     else { stop = "tool_use"; content = [{ type: "tool_use", id: `toolu_${Date.now()}`, name: "record_check", input: { skill: "s1", question: "What is a pod?", answer: t, probes_level: 2, verdict: "right", prompted: false, confidence: "high", is_review: false } }]; }
     s.setHeader("content-type", "application/json");
