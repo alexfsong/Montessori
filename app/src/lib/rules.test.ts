@@ -8,7 +8,7 @@ import {
   nextCard,
   type CheckInput,
   type LevelState,
-} from "./rules.ts";
+} from "./rules";
 
 const start: LevelState = { level: 1, pendingCorrect: 0, pendingUnprompted: false, lapses: 0 };
 const right = (o: Partial<CheckInput> = {}): CheckInput => ({

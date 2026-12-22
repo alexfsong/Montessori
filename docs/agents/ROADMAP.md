@@ -33,7 +33,7 @@ Cost is not a goal yet. It's revisited once enough people use it; the server alr
 In order. Each one exists because a goal needs it.
 
 - [x] **The record lives on a server** (D27): levels, reviews, misconceptions and spending, with the chat as one way in.
-- [ ] **Checks agents can trust.** `scripts/verify` runs the type check, lint and tests of the level, review and
+- [x] **Checks agents can trust.** `scripts/verify` runs the type check, lint and tests of the level, review and
   misconception rules. Nothing else can be built safely without it.
 - [x] **Research: what works for this material and this person** (goals 1, 2, 4). `docs/research.md` covers
   method by kind of knowledge. It doesn't yet cover what makes learning enjoyable, what builds "I can learn this",
