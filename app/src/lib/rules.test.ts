@@ -113,6 +113,8 @@ test("review: grade maps verdict and confidence", () => {
   assert.equal(grade("right", "high"), Rating.Easy);
 });
 
+// Fuzz only touches long review-state intervals; after one Good the card is still
+// learning, so a pass is due ~a day out and a fail ~a minute out. Not flaky.
 test("review: a passed review is due later than a failed one (FSRS)", () => {
   const now = new Date("2026-01-01T09:00:00Z");
   const seeded = nextCard(null, grade("right", "medium"), now);
