@@ -3,6 +3,7 @@ import { and, asc, desc, eq, inArray, lte, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { observe } from "./grader";
 import { spendNotice } from "./cost";
+import { formatReport, retestReport } from "./retention";
 import {
   ago,
   applyLevel,
@@ -500,3 +501,28 @@ export async function addSkills(userId: string, a: { topic: string; skills: Skil
 }
 
 export { reviveCard };
+
+// ---------- did it stick? (D29) ----------
+
+export async function retentionText(): Promise<string> {
+  const userId = await ownerId();
+  const subs = await db.select().from(subjects).where(eq(subjects.userId, userId)).orderBy(asc(subjects.title));
+  if (!subs.length) return "No topics yet.";
+  const out: string[] = [];
+  for (const s of subs) {
+    const sk = await db.select({ id: skills.id, target: skills.target }).from(skills).where(eq(skills.subjectId, s.id));
+    const rows = await db
+      .select({
+        skillId: checks.skillId,
+        createdAt: checks.createdAt,
+        verdict: checks.verdict,
+        probesLevel: checks.probesLevel,
+        prompted: checks.prompted,
+        isReview: checks.isReview,
+      })
+      .from(checks)
+      .where(eq(checks.subjectId, s.id));
+    out.push(formatReport(s.title, retestReport(sk, rows as Parameters<typeof retestReport>[1])));
+  }
+  return out.join("\n\n") + "\n";
+}

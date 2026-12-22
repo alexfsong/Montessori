@@ -1,6 +1,6 @@
 import { createMcpHandler } from "mcp-handler";
-import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
+import { allowed } from "@/lib/secret";
 import * as svc from "@/lib/service";
 
 export const maxDuration = 120;
@@ -137,16 +137,6 @@ const handler = createMcpHandler(
   },
   { serverInfo: { name: "montessori", version: "0.1.0" } },
 );
-
-// Until sign-in exists (needed before invitations), the server is reached only
-// through a long secret in its URL: /api/mcp/<MCP_SECRET>.
-function allowed(secret: string): boolean {
-  const want = process.env.MCP_SECRET ?? "";
-  if (want.length < 32) return false;
-  const a = Buffer.from(secret);
-  const b = Buffer.from(want);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 
 async function guarded(req: Request, ctx: { params: Promise<{ secret: string }> }) {
   const { secret } = await ctx.params;
