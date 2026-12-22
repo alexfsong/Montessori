@@ -17,4 +17,4 @@ Agents and humans update this at the end of every session. Keep it short and cur
 ## Gotchas
 - (things that cost someone time, so they don't cost the next session time)
 - `applyLevel` has no notion of turns or the "within 3 turns of being told" window; the caller passes `prompted`. Different-turns is not enforced in `rules.ts`.
-- `scripts/verify` doesn't run `next build`, and type check, lint and tests can all pass on code that doesn't build (#13 did: `export const dynamic` is rejected with `cacheComponents`). Run `npm run build:local` in `app/` after changing routes; it needs any `DATABASE_URL`, even a fake one.
+- `scripts/verify` builds the app too. Route settings such as `export const dynamic` pass the type check but fail the build with `cacheComponents` (#13 did).
