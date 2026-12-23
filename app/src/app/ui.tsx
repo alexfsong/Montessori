@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
 
-const box = { maxWidth: 640, margin: "40px auto", padding: "0 24px", fontFamily: "system-ui, sans-serif", lineHeight: 1.5 } as const;
+const box = { width: "100%", maxWidth: 640, margin: "40px auto", padding: "0 24px", fontFamily: "system-ui, sans-serif", lineHeight: 1.5 } as const;
 export const Page = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <main style={box}>
     <h1 style={{ fontFamily: "Georgia, serif" }}>{title}</h1>

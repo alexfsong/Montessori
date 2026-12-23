@@ -30,6 +30,57 @@ export function ContinueButton({ slug }: { slug: string }) {
   );
 }
 
+/** New topic: say what you want to learn, and the tutor takes it from there. */
+export function NewTopic({ startOpen }: { startOpen: boolean }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(startOpen);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  if (!open) return <button onClick={() => setOpen(true)}>New topic</button>;
+  return (
+    <form
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (busy || !text.trim()) return;
+        setBusy(true);
+        setMsg("");
+        const r = await post("/api/sessions", { newTopic: text }).catch(() => null);
+        setBusy(false);
+        if (!r?.ok || !r.data.sessionId) return setMsg(r?.data.error ?? "Could not start it.");
+        router.push(`/session/${r.data.sessionId}`);
+        setText(""); // Next keeps this page's state, so coming back would show the old text
+        setOpen(false);
+      }}
+    >
+      <label htmlFor="new-topic">What do you want to learn?</label>
+      <textarea id="new-topic" value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={2000} style={{ width: "100%", fontSize: 16 }} placeholder="A topic, and what you want to do with it" disabled={busy} />
+      <button type="submit" disabled={busy || !text.trim()}>Start</button> <span style={{ color: "#b00" }}>{msg}</span>
+    </form>
+  );
+}
+
+/** A new topic that isn't finished yet: go back to it, or drop it. */
+export function Unfinished({ id }: { id: string }) {
+  const router = useRouter();
+  const [msg, setMsg] = useState("");
+  return (
+    <>
+      <button onClick={() => router.push(`/session/${id}`)}>Continue</button>{" "}
+      <button
+        onClick={async () => {
+          const r = await post(`/api/sessions/${id}/end`, { discard: true }).catch(() => null);
+          if (r?.ok) router.refresh();
+          else setMsg("Could not remove it.");
+        }}
+      >
+        Remove
+      </button>{" "}
+      <span style={{ color: "#b00" }}>{msg}</span>
+    </>
+  );
+}
+
 export function Chat({ id, initial, initialState }: { id: string; initial: Shown[]; initialState: State }) {
   const router = useRouter();
   const [shown, setShown] = useState<Shown[]>(initial);

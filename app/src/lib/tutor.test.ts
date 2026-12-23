@@ -37,12 +37,14 @@ function setup() {
   const store = memStore();
   const recorded: Record<string, unknown>[] = [];
   const logged: string[] = [];
+  const created: { sessionId: string; title: string }[] = [];
   const svc: TutorService = {
+    async createTopic(sessionId, a) { created.push({ sessionId, title: a.title }); return { created: a.title, directive: "Go straight to a question." }; },
     async recordCheck(a) { recorded.push(a); return { recorded: true, level: 2, directive: "Carry on." }; },
     async endSession() { return { saved: true }; },
   };
   const ctx: Ctx = { sessionId: "sess", system: [{ text: "sys" }], summary: "", summarisedThrough: 0, log: async (role) => { logged.push(role); } };
-  return { store, svc, ctx, recorded, logged };
+  return { store, svc, ctx, recorded, logged, created };
 }
 
 test("tutor: prompt contains the skill text, the start payload and the directive", () => {
@@ -54,6 +56,47 @@ test("tutor: prompt contains the skill text, the start payload and the directive
   assert.match(all, /Kubernetes/);
   assert.match(all, /Open with a review of s2/);
   assert.ok(p[0].cache);
+});
+
+test("new topic: the prompt has the skill, says there is no topic yet, and drops the start payload", () => {
+  const all = tutorPrompt("---\nname: x\n---\n# Tutor\nAsk ONE question at a time.", null, "").map((x) => x.text).join("\n");
+  assert.match(all, /Ask ONE question at a time/);
+  assert.match(all, /There is no topic yet/);
+  assert.match(all, /before create_topic, agree the scope/);
+  assert.doesNotMatch(all, /start_session result/);
+});
+
+const make = (input: Record<string, unknown>): ModelReply => ({ content: [{ type: "tool_use", id: "c1", name: "create_topic", input }], stop_reason: "tool_use", model: "m", usage });
+
+test("new topic: create_topic goes to the server with this session, and its directive goes back to the model", async () => {
+  const { store, svc, ctx, created } = setup();
+  const client = script([make({ title: "Sourdough", skills: [{ key: "s1", name: "Starter" }] }), say("First question?")]);
+  assert.ok((await receive({ ...ctx, intake: true }, store, svc, client, "m1", "I know a bit")).ok);
+  assert.deepEqual(created, [{ sessionId: "sess", title: "Sourdough" }]);
+  assert.ok(client.calls[0].intake);
+  assert.match(String(client.calls[1].messages.at(-1)!.content[0].content), /Go straight to a question/);
+});
+
+test("new topic: a badly formed topic isn't created, and the model is told what to fix", async () => {
+  for (const [input, want] of [
+    [{ title: "X", skills: [] }, /skills/],
+    [{ title: " ", skills: [{ key: "s1", name: "a" }] }, /title is empty/],
+    [{ title: "X", skills: [{ key: "s1", name: "a" }, { key: "s1", name: "b" }] }, /its own key/],
+  ] as const) {
+    const { store, svc, ctx, created } = setup();
+    const client = script([make(input), say("Hm.")]);
+    await receive({ ...ctx, intake: true }, store, svc, client, "m1", "hi");
+    assert.equal(created.length, 0);
+    assert.match(String(client.calls[1].messages.at(-1)!.content[0].content), want);
+  }
+});
+
+test("new topic: a normal session can't create topics", async () => {
+  const { store, svc, ctx, created } = setup();
+  const client = script([make({ title: "X", skills: [{ key: "s1", name: "a" }] }), say("Okay.")]);
+  await receive(ctx, store, svc, client, "m1", "hi");
+  assert.equal(created.length, 0);
+  assert.ok(!client.calls[0].intake);
 });
 
 test("tutor: record_check goes through recordCheck and the directive goes back to the model", async () => {

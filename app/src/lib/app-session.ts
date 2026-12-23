@@ -8,7 +8,7 @@ import { addTurn, claimToolRun, finishTurn, findToolRun, releaseToolRun, lastAct
 import { canResume, isTyped, effectiveStatus, replyState, type Turn } from "./transcript";
 import { tutorPrompt, type Ctx, type Notes, type Sink, type TutorService, type TutorStore } from "./tutor";
 
-const { sessions, subjects } = schema;
+const { sessions, subjects, turns } = schema;
 type Session = typeof sessions.$inferSelect;
 
 export const OPEN_ID = "open";
@@ -25,17 +25,20 @@ export const forUser = (userId: string): TutorStore => ({
 });
 
 export const dbService = (userId: string): TutorService => ({
+  createTopic: (sessionId, a) => svc.createTopicInSession(userId, sessionId, a) as Promise<Record<string, unknown>>,
   recordCheck: (a) => svc.recordCheck(userId, a as unknown as svc.CheckArgs) as Promise<Record<string, unknown>>,
   endSession: (a) => svc.endSession(userId, a) as Promise<Record<string, unknown>>,
 });
 
 export function buildCtx(userId: string, s: Session): Ctx {
-  const start = ((s.agenda as Record<string, unknown>).start ?? {}) as Record<string, unknown>;
+  const agenda = s.agenda as { start?: Record<string, unknown>; intake?: boolean };
+  const start = s.subjectId ? agenda.start ?? {} : null;
   return {
     sessionId: s.id,
     system: tutorPrompt(SKILL, start, s.contextSummary),
     summary: s.contextSummary,
     summarisedThrough: s.summarisedThrough,
+    intake: !!agenda.intake,
     log: (role, reply) => logCall(userId, s.id, role, reply.model, reply.usage),
   };
 }
@@ -83,12 +86,33 @@ async function resumeOrStart(userId: string, slug: string, subjectId: string): P
   return { sessionId: row.id, resumed: false };
 }
 
+/** New topic: a session with no topic yet, opened by what the learner typed. The tutor creates the topic when it knows enough. */
+export async function openNewTopic(userId: string, message: string): Promise<{ sessionId: string }> {
+  return db.transaction(async (tx) => {
+    const [s] = await tx.insert(sessions).values({ userId, subjectId: null, via: "app", agenda: { intake: true } }).returning();
+    await tx.insert(turns).values({ userId, sessionId: s.id, seq: 1, role: "user", content: [{ type: "text", text: message }], clientId: "new-topic" });
+    return { sessionId: s.id };
+  });
+}
+
+/** New topics the learner started describing and hasn't finished: they'd be lost if the page closed. */
+export async function unfinishedTopics(userId: string): Promise<{ sessionId: string; text: string }[]> {
+  const rows = await db
+    .select({ sessionId: sessions.id, content: turns.content })
+    .from(sessions)
+    .innerJoin(turns, and(eq(turns.sessionId, sessions.id), eq(turns.seq, 1)))
+    .where(and(eq(sessions.userId, userId), isNull(sessions.subjectId), isNull(sessions.endedAt)))
+    .orderBy(desc(sessions.startedAt))
+    .limit(5);
+  return rows.map((r) => ({ sessionId: r.sessionId, text: String((r.content[0] as { text?: unknown }).text ?? "") }));
+}
+
 export interface Shown { seq: number; role: "user" | "assistant"; text: string; failed: boolean }
 
 /** What the page shows: typed messages and the tutor's words, not tool traffic or the opening marker. */
-export function shownTurns(turns: Turn[], now = new Date()): { shown: Shown[]; state: ReturnType<typeof replyState> } {
+export function shownTurns(list: Turn[], now = new Date()): { shown: Shown[]; state: ReturnType<typeof replyState> } {
   const shown: Shown[] = [];
-  for (const t of turns) {
+  for (const t of list) {
     if (t.clientId === OPEN_ID) continue;
     const text = t.content.filter((b) => b.type === "text").map((b) => String(b.text)).join("\n");
     if (t.role === "user" && !isTyped(t)) continue;
@@ -97,5 +121,5 @@ export function shownTurns(turns: Turn[], now = new Date()): { shown: Shown[]; s
     if (t.role === "assistant" && failed) continue; // the page shows Retry instead
     shown.push({ seq: t.seq, role: t.role, text, failed: false });
   }
-  return { shown, state: replyState(turns, now) };
+  return { shown, state: replyState(list, now) };
 }

@@ -2,21 +2,12 @@ import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { allowed } from "@/lib/secret";
 import * as svc from "@/lib/service";
+import { CREATE_TOPIC, skillSpec, topicInput } from "@/lib/topic-input";
 
 export const maxDuration = 120;
 
 const out = (value: unknown) => ({
   content: [{ type: "text" as const, text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }],
-});
-
-const skillSpec = z.object({
-  key: z.string().describe("Stable id within the topic: s1, s2, ..."),
-  name: z.string(),
-  kind: z.enum(["fact", "pattern", "principle", "mixed"]).optional(),
-  can_do: z.string().optional().describe("One sentence: what the learner can do at 4/5"),
-  level: z.number().int().min(0).max(5).optional().describe("Placement from the diagnostic"),
-  target: z.number().int().min(1).max(5).optional(),
-  needs: z.array(z.string()).optional().describe("Keys of prerequisite skills"),
 });
 
 const handler = createMcpHandler(
@@ -83,16 +74,8 @@ const handler = createMcpHandler(
       "create_topic",
       {
         title: "Create a topic",
-        description:
-          "Create a new topic after the diagnostic: 4-8 skills with placement levels, optionally grouped into units, plus anything too big for now in later.",
-        inputSchema: z.object({
-          title: z.string(),
-          goal: z.string().optional(),
-          skills: z.array(skillSpec).min(1),
-          units: z.array(z.object({ title: z.string(), skills: z.array(z.string()) })).optional(),
-          later: z.array(z.string()).optional(),
-          focus: z.string().optional(),
-        }),
+        description: CREATE_TOPIC,
+        inputSchema: topicInput,
       },
       async (args) => out(await svc.createTopic(await svc.ownerId(), args)),
     );

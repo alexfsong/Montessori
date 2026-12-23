@@ -1,6 +1,7 @@
 // The tutor in the web app (D32): one model plays guide and observer, as the chat does, and reports each
 // graded answer through the same functions the MCP tools use. The model client and store are injected.
 import { createHash } from "node:crypto";
+import { parseTopic, type TopicInput } from "./topic-input";
 import { inflight, stale, MAX_TOOL_ROUNDS, contextWindow, lastTyped, needsFold, plainText, replyState, type Block, type Turn, type Window } from "./transcript";
 
 export const MODEL = "claude-opus-5-5";
@@ -16,6 +17,7 @@ export interface ModelRequest {
   system: { text: string; cache?: boolean }[];
   messages: { role: "user" | "assistant"; content: Block[] }[];
   tools?: boolean; // offer record_check and end_session
+  intake?: boolean; // and create_topic: this session started without a topic
   noTools?: boolean; // tools stay defined but may not be called
   maxTokens: number;
 }
@@ -32,6 +34,8 @@ export interface TutorStore {
   releaseToolRun(sessionId: string, key: string): Promise<void>;
 }
 export interface TutorService {
+  /** Creates the topic this session was opened for, and starts it. Repeating it must be harmless. */
+  createTopic(sessionId: string, a: TopicInput): Promise<Record<string, unknown>>;
   recordCheck(args: Record<string, unknown>): Promise<Record<string, unknown>>;
   endSession(a: { session_id: string; handover_notes: string; skill_notes?: Record<string, string>; focus?: string | null }): Promise<Record<string, unknown>>;
 }
@@ -40,6 +44,7 @@ export interface Ctx {
   system: { text: string; cache?: boolean }[];
   summary: string;
   summarisedThrough: number;
+  intake?: boolean;
   log(role: string, reply: ModelReply): Promise<void>;
   now?: () => Date;
 }
@@ -47,10 +52,17 @@ export interface Ctx {
 /** The skill file's body, without its front matter. */
 export const skillBody = (file: string) => file.replace(/^---[\s\S]*?\n---\n/, "").trim();
 
-const APP_NOTES = `You are running inside the Montessori web app, not the chat connector. The session is already started: the start_session result is given below, so never call start_session, my_topics, create_topic or forget_topic. You have two tools, record_check and end_session; the server fills in session_id. If the learner wants a new topic, tell them to start it in the chat for now. Stay in the conversation: the learner never sees the tools.`;
+const APP_NOTES = `You are running inside the Montessori web app, not the chat connector. The session is already started: the start_session result is given below, so never call start_session, my_topics, create_topic or forget_topic. You have two tools, record_check and end_session; the server fills in session_id. If the learner wants a new topic, tell them to go back to their topics and press New topic. Stay in the conversation: the learner never sees the tools.`;
 
-export function tutorPrompt(skillFile: string, start: Record<string, unknown>, summary: string): { text: string; cache?: boolean }[] {
-  const out: { text: string; cache?: boolean }[] = [
+const INTAKE_NOTES = `You are running inside the Montessori web app, not the chat connector. The learner pressed New topic, and their first message says what they want to learn, so they do want to be taught: skip the intent question and follow "Starting a new topic". There is no topic yet, and no start_session: create_topic also starts the session, and its result gives the skills and the directive to follow next. Don't call record_check before that.
+
+One step is added here: after the diagnostic and before create_topic, agree the scope with the learner. In a few plain lines, say what you'd cover and what you'd leave for later, then ask one question: narrower, wider, or good to go? Change it as often as they ask, keeping what they want to be able to do in view. Call create_topic only once they agree or tell you to just start; what they cut goes in later. If widening adds something the diagnostic didn't touch, ask one question about it or place it at 0. Once it's created the scope is settled, so don't ask about it again: show the map and go to the first question.
+
+You also have record_check and end_session; the server fills in session_id. They come back with the Continue button, not by saying "continue <topic>". Stay in the conversation: the learner never sees the tools.`;
+
+/** `start` is null while the learner is still working out a new topic. */
+export function tutorPrompt(skillFile: string, start: Record<string, unknown> | null, summary: string): { text: string; cache?: boolean }[] {
+  const out: { text: string; cache?: boolean }[] = !start ? [{ text: `${skillBody(skillFile)}\n\n${INTAKE_NOTES}`, cache: true }] : [
     { text: `${skillBody(skillFile)}\n\n${APP_NOTES}`, cache: true },
     { text: `start_session result (at the start of this session):\n${JSON.stringify(start, null, 1)}\n\nFollow its directive now:\n${String(start.directive ?? "")}`, cache: true },
   ];
@@ -65,6 +77,10 @@ async function runTool(use: Block, ctx: Ctx, store: TutorStore, svc: TutorServic
   const input = (use.input ?? {}) as Record<string, unknown>;
   const done = (result: Record<string, unknown>): Block => ({ type: "tool_result", tool_use_id: use.id, content: JSON.stringify(result) });
   const h = (v: unknown) => createHash("sha256").update(String(v ?? "")).digest("hex").slice(0, 12);
+  if (use.name === "create_topic" && ctx.intake) {
+    const t = parseTopic(input);
+    return done("error" in t ? t : await svc.createTopic(ctx.sessionId, t.topic));
+  }
   let key: string;
   if (use.name === "record_check") key = `${typedSeq}:check:${String(input.skill)}:${String(input.probes_level)}:${h(input.question)}:${h(input.answer)}`;
   else if (use.name === "end_session") key = `${typedSeq}:end`;
@@ -106,6 +122,7 @@ export async function runReply(ctx: Ctx, store: TutorStore, svc: TutorService, c
         system: ctx.system,
         messages: w.messages,
         tools: true,
+        intake: ctx.intake,
         noTools: round === MAX_TOOL_ROUNDS, // the cap: one last call that may only speak
         maxTokens: 16000, // thinking counts toward this, so leave room or a long think cuts the reply off
       });

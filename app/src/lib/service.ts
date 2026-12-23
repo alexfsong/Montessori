@@ -1,8 +1,9 @@
 // Everything the MCP tools do. The chat model teaches; this code keeps the books.
-import { and, asc, desc, eq, inArray, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lte, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { observe } from "./grader";
 import { spendNotice } from "./cost";
+import type { TopicInput } from "./topic-input";
 import { sessionPatch } from "./transcript";
 import { formatReport, retestReport } from "./retention";
 import {
@@ -73,7 +74,8 @@ export async function myTopics(userId: string): Promise<string> {
 
 // ---------- starting a session ----------
 
-export async function startSession(userId: string, topic?: string, via: "chat" | "app" = "chat") {
+/** Starts a session on a topic. With `inSession`, that open session (which had no topic yet) becomes the topic's first. */
+export async function startSession(userId: string, topic?: string, via: "chat" | "app" = "chat", inSession?: string) {
   let subject = topic ? await findSubject(userId, topic) : undefined;
   if (!subject && !topic) {
     // "continue" with no topic: the most recently studied one.
@@ -95,10 +97,10 @@ export async function startSession(userId: string, topic?: string, via: "chat" |
 
   const n = subject.sessions + 1;
   await db.update(subjects).set({ sessions: n, updatedAt: now }).where(eq(subjects.id, subject.id));
-  const [session] = await db
-    .insert(sessions)
-    .values({ userId, subjectId: subject.id, via, agenda: { due: due.map((d) => d.skill.key), focus: focus?.skill.key ?? null } })
-    .returning();
+  const agenda = { due: due.map((d) => d.skill.key), focus: focus?.skill.key ?? null };
+  const [session] = inSession
+    ? await db.update(sessions).set({ agenda: { ...agenda, intake: true } }).where(and(eq(sessions.id, inSession), eq(sessions.userId, userId))).returning()
+    : await db.insert(sessions).values({ userId, subjectId: subject.id, via, agenda }).returning();
 
   const first = due[0]
     ? `Open with a review of ${due[0].skill.key} (${due[0].skill.name}) at level ${Math.min(due[0].state!.level, 4)}, in fresh wording, unannounced. Then work on the focus.`
@@ -167,14 +169,16 @@ export interface CheckArgs {
 export async function recordCheck(userId: string, a: CheckArgs) {
   const [session] = await db.select().from(sessions).where(eq(sessions.id, a.session_id));
   if (!session) return { error: "Unknown session_id. Call start_session first." };
+  if (!session.subjectId) return { error: "There is no topic yet: call create_topic first." };
+  const subjectId = session.subjectId;
   const [row] = await db
     .select({ skill: skills, state: skillState })
     .from(skills)
     .leftJoin(skillState, eq(skillState.skillId, skills.id))
-    .where(and(eq(skills.subjectId, session.subjectId), eq(skills.key, a.skill)));
+    .where(and(eq(skills.subjectId, subjectId), eq(skills.key, a.skill)));
   if (!row) return { error: `No skill ${a.skill} in this topic.` };
 
-  const known = await db.select().from(misconceptions).where(eq(misconceptions.subjectId, session.subjectId));
+  const known = await db.select().from(misconceptions).where(eq(misconceptions.subjectId, subjectId));
   let verdict = a.verdict;
   let prompted = a.prompted;
   let confidence = a.confidence;
@@ -219,7 +223,7 @@ export async function recordCheck(userId: string, a: CheckArgs) {
       mKey = hit.key;
     } else {
       mKey = `m${known.length + 1}`;
-      await db.insert(misconceptions).values({ userId, subjectId: session.subjectId, key: mKey, text: misconception, skillKeys: [a.skill] });
+      await db.insert(misconceptions).values({ userId, subjectId, key: mKey, text: misconception, skillKeys: [a.skill] });
     }
   } else if (verdict === "right" && !prompted) {
     // A correct unprompted answer on a skill counts toward resolving its misconceptions.
@@ -235,7 +239,7 @@ export async function recordCheck(userId: string, a: CheckArgs) {
   await db.insert(checks).values({
     userId,
     sessionId: session.id,
-    subjectId: session.subjectId,
+    subjectId,
     skillId: row.skill.id,
     question: a.question,
     answer: a.answer,
@@ -272,7 +276,7 @@ export async function recordCheck(userId: string, a: CheckArgs) {
     .insert(skillState)
     .values({ skillId: row.skill.id, userId, ...values })
     .onConflictDoUpdate({ target: skillState.skillId, set: values });
-  await db.update(subjects).set({ updatedAt: new Date() }).where(eq(subjects.id, session.subjectId));
+  await db.update(subjects).set({ updatedAt: new Date() }).where(eq(subjects.id, subjectId));
 
   return {
     recorded: true,
@@ -280,7 +284,7 @@ export async function recordCheck(userId: string, a: CheckArgs) {
     ...(gradedBy === "observer" && chatVerdict !== verdict ? { observer_verdict: verdict } : {}),
     level: after.level,
     level_change: after.changed,
-    directive: await nextDirective(session.id, session.subjectId, row.skill.key, row.skill.name, after.changed, after.level, missingFact),
+    directive: await nextDirective(session.id, subjectId, row.skill.key, row.skill.name, after.changed, after.level, missingFact),
     spending_notice: await spendNotice(userId),
   };
 }
@@ -334,6 +338,7 @@ export interface Handover { session_id: string; handover_notes: string; skill_no
 async function saveHandover(a: Handover, end: boolean) {
   const [session] = await db.select().from(sessions).where(eq(sessions.id, a.session_id));
   if (!session) return { error: "Unknown session_id." };
+  if (!session.subjectId) return { error: "There is no topic yet, so nothing to save. The conversation is kept: they can pick it up from their list of topics." };
   await db.update(sessions).set(sessionPatch(a.handover_notes, end)).where(eq(sessions.id, session.id));
   await db
     .update(subjects)
@@ -371,9 +376,12 @@ export async function createTopic(
   userId: string,
   a: { title: string; goal?: string; units?: { title: string; skills: string[] }[]; skills: SkillSpec[]; later?: string[]; focus?: string },
   by = "claude",
+  inSession?: string, // the web app's session this topic came out of: it gets the topic in the same transaction
 ) {
   const slug = slugify(a.title);
-  if (await findSubject(userId, a.title)) return { error: `A topic "${a.title}" already exists.` };
+  // The same topic, not a similar name: "Kubernetes networking" may sit beside "Kubernetes".
+  const [same] = await db.select().from(subjects).where(and(eq(subjects.userId, userId), eq(subjects.slug, slug)));
+  if (same) return { error: `A topic "${same.title}" already exists.` };
   return db.transaction(async (tx) => {
     const [subject] = await tx
       .insert(subjects)
@@ -417,8 +425,34 @@ export async function createTopic(
         if (ids.has(n))
           await tx.insert(skillLinks).values({ userId, subjectId: subject.id, fromSkill: ids.get(n)!, toSkill: ids.get(s.key)!, kind: "prerequisite" });
     await tx.insert(curriculumChanges).values({ userId, subjectId: subject.id, by, change: { created: a } });
+    if (inSession) await tx.update(sessions).set({ subjectId: subject.id }).where(and(eq(sessions.id, inSession), eq(sessions.userId, userId), isNull(sessions.subjectId)));
     return { created: subject.title, slug, skills: a.skills.length };
   });
+}
+
+/** create_topic and start_session in one, for a web app session with no topic yet. Safe to repeat: a second call returns the same topic. */
+export async function createTopicInSession(userId: string, sessionId: string, a: TopicInput) {
+  const load = async () => (await db.select().from(sessions).where(and(eq(sessions.id, sessionId), eq(sessions.userId, userId))))[0];
+  let session = await load();
+  if (!session) return { error: "Unknown session_id." };
+  const had = !!session.subjectId;
+  if (!had) {
+    const made = await createTopic(userId, a, "claude", sessionId);
+    if ("error" in made) return { error: `${made.error} They can continue it from their list of topics, or pick another name for this one.` };
+    session = await load();
+  }
+  const [subject] = await db.select().from(subjects).where(eq(subjects.id, session.subjectId!));
+  let start = (session.agenda as { start?: Record<string, unknown> }).start;
+  if (!start) {
+    start = await startSession(userId, subject.slug, "app", sessionId);
+    if ("error" in start) return { error: String(start.error) };
+    await db.update(sessions).set({ agenda: sql`${sessions.agenda} || ${JSON.stringify({ start })}::jsonb` }).where(eq(sessions.id, sessionId));
+  }
+  return {
+    created: subject.title,
+    ...(had ? { note: "This session already had its topic, so nothing new was created. For another topic, they go back to their topics and press New topic." } : {}),
+    ...start,
+  };
 }
 
 // One-time import of a v2 `learn/` topic document (and optionally its logs).
