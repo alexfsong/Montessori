@@ -2,10 +2,9 @@
 import { useState } from "react";
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
 
-const box = { width: "100%", maxWidth: 640, margin: "40px auto", padding: "0 24px", fontFamily: "system-ui, sans-serif", lineHeight: 1.5 } as const;
 export const Page = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <main style={box}>
-    <h1 style={{ fontFamily: "Georgia, serif" }}>{title}</h1>
+  <main>
+    <h1>{title}</h1>
     {children}
   </main>
 );
@@ -31,10 +30,10 @@ export function SignIn() {
     }
   }
   return (
-    <>
-      <button onClick={go}>Sign in with passkey</button>
-      <p style={{ color: "#b00" }}>{msg}</p>
-    </>
+    <div className="stack">
+      <button className="primary" onClick={go}>Sign in with passkey</button>
+      <p className="error">{msg}</p>
+    </div>
   );
 }
 
@@ -59,19 +58,19 @@ export function Setup() {
     }
   }
   return (
-    <form onSubmit={go}>
+    <form onSubmit={go} className="stack">
       <p>Enter the connector secret to add a passkey on this device.</p>
-      <p><input type="password" autoComplete="off" value={secret} onChange={(e) => setSecret(e.target.value)} placeholder="Secret" style={{ width: "100%" }} /></p>
-      <p><input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Name for this device (optional)" style={{ width: "100%" }} /></p>
-      <button type="submit">Add passkey</button>
-      <p style={{ color: "#b00" }}>{msg}</p>
+      <input type="password" autoComplete="off" value={secret} onChange={(e) => setSecret(e.target.value)} placeholder="Secret" aria-label="Secret" />
+      <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Name for this device (optional)" aria-label="Name for this device" />
+      <button type="submit" className="primary">Add passkey</button>
+      <p className="error">{msg}</p>
     </form>
   );
 }
 
 export function SignOut() {
   return (
-    <button onClick={async () => { await post("/api/auth/logout", {}); window.location.href = "/signin"; }}>Sign out</button>
+    <button className="quiet" onClick={async () => { await post("/api/auth/logout", {}); window.location.href = "/signin"; }}>Sign out</button>
   );
 }
 
@@ -87,8 +86,8 @@ export function RemovePasskey({ id }: { id: string }) {
         }}
       >
         Remove
-      </button>{" "}
-      <span style={{ color: "#b00" }}>{msg}</span>
+      </button>
+      <span className="error">{msg}</span>
     </>
   );
 }

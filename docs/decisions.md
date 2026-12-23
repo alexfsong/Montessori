@@ -364,3 +364,14 @@ questions and only then calls `create_topic`. The web app now does the same.
 - `create_topic` now refuses only the same name. Before, it also refused a name that
   contained another topic's, so "Kubernetes networking" couldn't sit beside
   "Kubernetes". This changes the chat connector too.
+
+## D34. The web app draws the tutor's Markdown
+*2026-12-23*
+
+The owner saw asterisks instead of bold. The tutor writes Markdown, as it does in the
+chat, so the page now draws it with `react-markdown` and `remark-gfm`. Telling the tutor
+to avoid Markdown would have changed how it teaches.
+
+- HTML in a reply is shown as text, and images are dropped, so a reply can't load or run
+  anything. What the learner types is always plain text.
+- Enter sends and Shift+Enter starts a new line. On a phone the return key says "send".

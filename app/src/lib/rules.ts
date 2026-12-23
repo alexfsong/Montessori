@@ -84,8 +84,11 @@ export function misconceptionStatus(seen: number, skillCount: number, goodDays: 
   return seen >= 2 || skillCount >= 2 ? "open" : "watch";
 }
 
+/** How far along a topic is, from 0 to 1. */
+export const progress = (levels: number[]) => (levels.length ? levels.reduce((a, b) => a + b, 0) / (5 * levels.length) : 0);
+
 export function bar(levels: number[], width = 20): string {
-  const pct = levels.length ? levels.reduce((a, b) => a + b, 0) / (5 * levels.length) : 0;
+  const pct = progress(levels);
   const full = Math.round(pct * width);
   return `${"█".repeat(full)}${"░".repeat(width - full)}  ${Math.floor(pct * 100)}%`;
 }

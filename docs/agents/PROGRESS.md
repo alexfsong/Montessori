@@ -11,7 +11,8 @@ Agents and humans update this at the end of every session. Keep it short and cur
 - Merging to `main` deploys (D30): Vercel is connected (root `app`, production branch `main`) and runs migrations in the build.
 - Web app (#14, D31, D32) is live at montessori-gilt.vercel.app: passkey sign-in, saved conversations, the tutor page. The owner is trying it on a phone.
 - New topic button (D33): the web app can start topics, not only continue them. Tried with a scripted model only; whether the real tutor runs a good diagnostic there is for the owner to judge.
-- Known, not fixed: dark mode has fixed light colors in `chat.tsx` (the learner's bubbles, the typing area).
+- Look (2026-12-23): colors are tokens in `app/src/app/globals.css`, light and dark; use its classes, not inline styles. The tutor's
+  Markdown is drawn by `markdown.tsx`. `npm run try` checks contrast in both modes and saves screenshots.
 
 ## Next up
 - See the issues labeled `agent:ready`, and `docs/agents/ROADMAP.md`.
