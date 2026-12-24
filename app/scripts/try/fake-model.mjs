@@ -14,7 +14,7 @@ http.createServer((q, s) => {
     const t = blocks.filter((x) => x.type === "text").map((x) => x.text).join(" ");
     let content, stop = "end_turn";
     if (kind === "summariser") content = [{ type: "text", text: JSON.stringify({ context_summary: "Covered pods.", handover_notes: "HANDOVER-MARK pick up at services", skill_notes: { s1: "SKILLNOTE-MARK solid" }, focus: "s2" }) }];
-    else if (kind === "after-tool") content = [{ type: "text", text: `Good. Next question ${++n}: how does a service find its pods?` }];
+    else if (kind === "after-tool") content = [{ type: "text", text: `**Right.** Two ideas to keep:\n\n- a pod shares *one* IP\n- run \`kubectl get pods\` to see it\n\n\`\`\`\nTopic: Kubernetes                       overall: ██████░░░░ 58%\nPods                  [████████░░]  4/5  * independent\n\`\`\`\n\n<img src=x onerror="document.title='pwned'">\n\nNext question ${++n}: how does a service find its pods?` }];
     else if (sys.includes("There is no topic yet")) {
       const typed = r.messages.filter((m) => m.role === "user" && m.content.some((x) => x.type === "text")).length;
       if (typed === 1) content = [{ type: "text", text: "DIAGNOSTIC: what have you tried so far?" }];

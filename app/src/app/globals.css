@@ -1,49 +1,97 @@
+/* One look for every page. Colors are tokens, so dark mode only changes this block. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+  --bg: #faf7f1;
+  --surface: #ffffff;
+  --ink: #24211c;
+  --muted: #6b6357;
+  --line: #e4ddd0;
+  --accent: #2c6a4d;
+  --on-accent: #ffffff;
+  --mine: #e5eee6;
+  --code: #f1ece2;
+  --error: #b3261e;
+  --serif: ui-serif, Georgia, "Times New Roman", serif;
+  --mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 }
-
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #171614;
+    --surface: #211f1c;
+    --ink: #ece7dd;
+    --muted: #a79e90;
+    --line: #39352e;
+    --accent: #8ccaa7;
+    --on-accent: #10231a;
+    --mine: #26382e;
+    --code: #2a2723;
+    --error: #ff9d92;
   }
 }
 
-html {
-  height: 100%;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; -webkit-text-size-adjust: 100%; }
+/* No overflow on body: it would stop the answer box from sticking to the bottom. */
+body { min-height: 100%; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
+main { width: 100%; max-width: 680px; margin: 0 auto; padding: 32px 20px; flex: 1; display: flex; flex-direction: column; gap: 20px; }
+h1 { font: 600 30px/1.2 var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
+a { color: var(--accent); text-underline-offset: 3px; }
+.muted { color: var(--muted); font-size: 15px; }
+.error { color: var(--error); font-size: 15px; }
+.error:empty { display: none; }
 
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+button { font: 600 16px/1.2 system-ui, -apple-system, sans-serif; min-height: 44px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; touch-action: manipulation; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.quiet { background: none; border-color: transparent; color: var(--muted); font-weight: 500; padding-inline: 10px; }
+button:disabled { opacity: 0.45; cursor: default; }
+:is(button, a, input, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
+/* 16px or more, or an iPhone zooms in when you tap the box. */
+input, textarea { width: 100%; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; }
+textarea { display: block; resize: none; max-height: 40vh; }
+::placeholder { color: var(--muted); opacity: 1; }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+.stack { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.push { margin-left: auto; }
+.foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); justify-content: space-between; }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
-}
+.cards { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.card h2 { font: 600 20px/1.3 var(--serif); overflow-wrap: anywhere; }
+.meter { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.meter > span { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+
+/* The conversation */
+main.chat { padding-block: 0; gap: 0; }
+.bar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 10px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar a { text-decoration: none; padding: 8px 8px 8px 0; white-space: nowrap; }
+.bar h1 { flex: 1; min-width: 0; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar button { white-space: nowrap; }
+.log { flex: 1; display: flex; flex-direction: column; gap: 20px; padding: 20px 0; }
+.log > * { scroll-margin: 76px 0 110px; max-width: 100%; }
+.mine { align-self: flex-end; max-width: 85%; background: var(--mine); padding: 10px 14px; border-radius: 18px 18px 4px 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.thinking { color: var(--muted); animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .thinking { animation: none; } }
+.composer { position: sticky; bottom: 0; display: flex; gap: 8px; align-items: flex-end; padding: 10px 0 14px; background: var(--bg); }
+.composer textarea { flex: 1; min-width: 0; min-height: 46px; }
+.composer button { min-height: 46px; }
+
+/* The tutor's Markdown */
+.md { overflow-wrap: anywhere; }
+.md > * + * { margin-top: 14px; }
+.md p { white-space: pre-wrap; } /* keeps the tutor's single line breaks */
+.md :is(ul, ol) { padding-left: 1.4em; }
+.md li + li { margin-top: 0.3em; }
+.md li > :is(ul, ol) { margin-top: 0.3em; }
+.md :is(h1, h2, h3, h4) { font: 600 19px/1.35 var(--serif); }
+.md code { font: 0.88em/1.5 var(--mono); background: var(--code); padding: 0.12em 0.35em; border-radius: 5px; }
+.md pre { font: 12.5px/1.5 var(--mono); background: var(--code); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; overflow-x: auto; }
+.md pre code { font: inherit; background: none; padding: 0; overflow-wrap: normal; }
+.md blockquote { border-left: 3px solid var(--line); padding-left: 14px; color: var(--muted); }
+.md .scroll { overflow-x: auto; }
+.md table { border-collapse: collapse; font-size: 15px; overflow-wrap: normal; }
+.md :is(th, td) { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.md hr { border: 0; border-top: 1px solid var(--line); }
